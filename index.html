@@ -4,54 +4,56 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>清迈慢游动态攻略 · 2027春节&amp;鲜花节家庭专享</title>
-  <meta name="description" content="2027年1月30日-2月7日清迈9天8晚家庭康养动态旅游地图攻略：两位老人+一对夫妻专属，含真实地图路线高亮、实时方案切换、已确定必吃/必体验/住宿明确标识与清迈鲜花节观礼指南。" />
+  <meta name="description" content="2027年1月30日-2月7日清迈9天8晚家庭康养动态旅游地图攻略：两位老人+一对夫妻专属，含真实中文地图路线高亮、实时方案切换、已确定必吃/必体验/住宿明确标识与清迈鲜花节观礼指南。" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌺</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="css/styles.css?v=20261227c" />
+  <link rel="stylesheet" href="css/styles.css?v=20261227d" />
 </head>
 <body>
   <!-- Top Header -->
   <header class="app-header">
-    <div class="header-brand">
-      <div class="brand-badge">🌺 2027 春节 · 鲜花节</div>
-      <div class="brand-titles">
-        <h1>清迈全家慢游 · 动态地图攻略</h1>
-        <p class="brand-sub">✅ 1/30–2/7（9天8晚）· 2老人+2夫妻</p>
+    <div class="header-top-row">
+      <div class="header-brand">
+        <div class="brand-badge">🌺 2027 春节·鲜花节</div>
+        <div class="brand-titles">
+          <h1>清迈全家慢游 · 动态地图攻略</h1>
+          <p class="brand-sub">✅ 1/30–2/7（9天8晚）· 2老人+2夫妻 · 住宿¥1万–1.5万</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-add-confirmed" class="icon-btn confirmed-cta" title="新增一个已确定的必吃餐厅、必体验项目或航班">
+          <span>＋</span><span class="btn-label">记必去/必吃</span>
+        </button>
+        <button id="btn-large-text" class="icon-btn" title="切换长辈大字模式" aria-pressed="false">
+          <span>Aa</span><span class="btn-label">大字</span>
+        </button>
+        <button id="btn-share-plan" class="icon-btn accent" title="复制当前动态方案分享给家人">
+          <span>🔗</span><span class="btn-label">分享</span>
+        </button>
       </div>
     </div>
 
     <nav class="primary-nav" aria-label="主导航">
       <button class="nav-tab active" data-tab="itinerary">
-        <span class="nav-icon">🗺️</span><span>动态行程</span>
+        <span class="nav-icon">🗺️</span><span class="nav-text">动态行程</span>
       </button>
       <button class="nav-tab" data-tab="confirmed">
-        <span class="nav-icon">📌</span><span>已确定</span><span class="nav-count" id="nav-confirmed-count">1</span>
+        <span class="nav-icon">📌</span><span class="nav-text">已确定</span><span class="nav-count" id="nav-confirmed-count">1</span>
       </button>
       <button class="nav-tab" data-tab="hotels">
-        <span class="nav-icon">🏨</span><span>住宿预算</span>
+        <span class="nav-icon">🏨</span><span class="nav-text">住宿预算</span>
       </button>
       <button class="nav-tab" data-tab="food">
-        <span class="nav-icon">🍜</span><span>清淡美食</span>
+        <span class="nav-icon">🍜</span><span class="nav-text">清淡美食</span>
       </button>
       <button class="nav-tab" data-tab="toolbox">
-        <span class="nav-icon">🧰</span><span>工具箱</span>
+        <span class="nav-icon">🧰</span><span class="nav-text">工具箱</span>
       </button>
     </nav>
-
-    <div class="header-actions">
-      <button id="btn-add-confirmed" class="icon-btn confirmed-cta" title="新增一个已确定的必吃餐厅、必体验项目或航班">
-        <span>＋</span><span class="btn-label">记必去/必吃</span>
-      </button>
-      <button id="btn-large-text" class="icon-btn" title="切换长辈大字模式" aria-pressed="false">
-        <span>Aa</span><span class="btn-label">大字</span>
-      </button>
-      <button id="btn-share-plan" class="icon-btn accent" title="复制当前动态方案分享给家人">
-        <span>🔗</span><span class="btn-label">分享</span>
-      </button>
-    </div>
   </header>
 
   <!-- Main Workspace: Left Panel + Right Live Map -->
@@ -63,8 +65,15 @@
 
       <!-- TAB 1: DYNAMIC ITINERARY -->
       <div class="tab-view active" id="view-itinerary">
-        <!-- Day Ribbon -->
-        <div class="day-ribbon-wrap">
+        <!-- Full 9-Day Visible Grid Selector (Zero hidden days on any screen!) -->
+        <div class="day-selector-card">
+          <div class="day-selector-head">
+            <span class="day-selector-label">📅 选择行程日期（1月30日 – 2月7日 · 共9天）</span>
+            <div class="day-step-controls">
+              <button type="button" class="step-day-btn" id="btn-prev-day" aria-label="上一天">‹ 上一天</button>
+              <button type="button" class="step-day-btn" id="btn-next-day" aria-label="下一天">下一天 ›</button>
+            </div>
+          </div>
           <div class="day-ribbon" id="day-ribbon" role="tablist" aria-label="选择行程日期"></div>
         </div>
 
@@ -75,7 +84,7 @@
         <div class="scenario-bar" id="scenario-bar">
           <div class="scenario-title">
             <span>⚡ 旅途遇变化？一键切换当天待定项：</span>
-            <span class="scenario-protect-note">🔒 已确定的必吃/必体验会自动锁定保护</span>
+            <span class="scenario-protect-note">🔒 已确定项自动保护</span>
           </div>
           <div class="scenario-buttons">
             <button class="scenario-btn" data-mode="standard">✨ 推荐标准版</button>
@@ -88,7 +97,7 @@
         <!-- Active Day Summary Stats -->
         <div class="day-metrics" id="day-metrics"></div>
 
-        <!-- Timeline Slots (Includes both Confirmed Custom Anchors & Planned Slots) -->
+        <!-- Timeline Slots -->
         <div class="timeline-list" id="timeline-list"></div>
 
         <!-- Add Custom Confirmed Item to This Day -->
@@ -98,9 +107,12 @@
 
         <!-- Daily Practical Footer Note -->
         <div class="day-footer-note" id="day-footer-note"></div>
+
+        <!-- Bottom Day Switcher for effortless browsing -->
+        <div class="day-bottom-nav" id="day-bottom-nav"></div>
       </div>
 
-      <!-- TAB 2: CONFIRMED ANCHORS HUB (已确定清单总览) -->
+      <!-- TAB 2: CONFIRMED ANCHORS HUB -->
       <div class="tab-view" id="view-confirmed">
         <div class="section-intro">
           <h2>📌 已确定核心事项总览（行程锚点）</h2>
@@ -119,7 +131,13 @@
 
         <div class="budget-calculator" id="budget-calculator"></div>
 
-        <div class="hotel-stage-block">
+        <div class="tab-sub-bar" id="hotel-stage-jump">
+          <a class="sub-pill active" href="#stage1-anchor">🏙️ 前4晚市区</a>
+          <a class="sub-pill" href="#stage2-anchor">🌊 后4晚河畔</a>
+          <a class="sub-pill" href="#hotel-remark-anchor">👴 老人房英文备注</a>
+        </div>
+
+        <div class="hotel-stage-block" id="stage1-anchor">
           <div class="stage-heading">
             <div class="stage-heading-row">
               <span class="stage-pill">阶段一 · 前4晚（1月30日 – 2月3日）</span>
@@ -132,7 +150,7 @@
           <button class="custom-hotel-btn" data-custom-hotel-stage="1">➕ 自己订了其他前4晚酒店？手动录入并锁定坐标</button>
         </div>
 
-        <div class="hotel-stage-block">
+        <div class="hotel-stage-block" id="stage2-anchor">
           <div class="stage-heading">
             <div class="stage-heading-row">
               <span class="stage-pill rose">阶段二 · 后4晚（2月3日 – 2月7日 · 含春节&amp;鲜花节）</span>
@@ -145,7 +163,7 @@
           <button class="custom-hotel-btn" data-custom-hotel-stage="2">➕ 自己订了其他后4晚酒店？手动录入并锁定坐标</button>
         </div>
 
-        <div class="senior-tip-box">
+        <div class="senior-tip-box" id="hotel-remark-anchor">
           <h4>👴 预订老人房必抄的英文备注（下单时粘贴给酒店）</h4>
           <div class="copy-card">
             <code id="hotel-request-text">Traveling with 2 elderly parents with knee sensitivity. Kindly arrange 2 adjacent/connecting rooms on a quiet floor close to the elevator, away from main road noise, preferably with walk-in shower (no high step-in bathtub). Thank you!</code>
@@ -161,6 +179,11 @@
           <p>严选清迈口碑名店、米其林推荐与地道中餐。若某家餐厅已决定<strong>必吃/已订位</strong>，直接点卡片上的<strong>「📌 设为必吃」</strong>填好日期与时间，即可一键加入行程并在地图高亮标识！</p>
         </div>
 
+        <div class="food-search-row">
+          <input type="search" id="food-search-input" class="search-input" placeholder="🔍 搜餐厅或菜名（如：清蒸鱼、海南鸡、米其林、年夜饭、宁曼...）" />
+          <button type="button" class="action-chip primary" id="btn-map-filtered-foods" title="在清迈地图上标出当前筛选出的全部餐厅">🗺️ 地图标出</button>
+        </div>
+
         <div class="filter-chips" id="food-filters">
           <button class="filter-chip active" data-filter="all">全部推荐</button>
           <button class="filter-chip" data-filter="zero-spice">🥢 天生零辣/中餐</button>
@@ -169,6 +192,8 @@
           <button class="filter-chip" data-filter="reunion">🏮 适合除夕年夜饭</button>
           <button class="filter-chip" data-filter="cafe">☕ 午后歇脚茶歇</button>
         </div>
+
+        <div class="food-meta-bar" id="food-meta-bar"></div>
 
         <div class="food-grid" id="food-grid"></div>
       </div>
@@ -180,12 +205,43 @@
           <p>点菜直接给服务员看的泰语大字卡、包车避坑指南、春节鲜花节特别提醒、打包清单与方案数据备份。</p>
         </div>
 
-        <div class="toolbox-card">
+        <div class="tab-sub-bar">
+          <a class="sub-pill active" href="#tb-phrases">🗣️ 泰语点菜卡</a>
+          <a class="sub-pill" href="#tb-fx">💱 泰铢换算</a>
+          <a class="sub-pill" href="#tb-packing">🎒 打包清单</a>
+          <a class="sub-pill" href="#tb-transport">🚗 包车避坑</a>
+          <a class="sub-pill" href="#tb-hospital">🏥 急救医院</a>
+          <a class="sub-pill" href="#tb-backup">💾 备份</a>
+        </div>
+
+        <div class="toolbox-card" id="tb-phrases">
           <h3>🗣️ 餐桌 &amp; 出行泰语大字沟通卡（点击放大展示给服务员/司机）</h3>
           <div class="phrase-grid" id="phrase-grid"></div>
         </div>
 
-        <div class="toolbox-card">
+        <div class="toolbox-card" id="tb-fx">
+          <h3>💱 随身泰铢 ↔ 人民币速算（按参考汇率 1 RMB ≈ 4.8 THB）</h3>
+          <div class="fx-box">
+            <label class="fx-field">
+              <span>泰铢（THB ฿）</span>
+              <input type="number" id="fx-thb" value="500" min="0" step="10" />
+            </label>
+            <div style="text-align:center;font-weight:800;color:var(--gold);">⇄</div>
+            <label class="fx-field">
+              <span>约合人民币（RMB ¥）</span>
+              <input type="number" id="fx-rmb" value="104" min="0" step="1" />
+            </label>
+          </div>
+          <div class="fx-quick-row">
+            <button type="button" class="action-chip" data-fx-thb="100">฿100</button>
+            <button type="button" class="action-chip" data-fx-thb="300">฿300</button>
+            <button type="button" class="action-chip" data-fx-thb="500">฿500</button>
+            <button type="button" class="action-chip" data-fx-thb="1000">฿1,000</button>
+            <button type="button" class="action-chip" data-fx-thb="2500">฿2,500</button>
+          </div>
+        </div>
+
+        <div class="toolbox-card" id="tb-transport">
           <h3>🚗 带老人清迈交通与包车核心原则</h3>
           <ul class="guide-bullets">
             <li><strong>绝不坐双条车（Songthaew）：</strong>车尾踏板高且无扶手，刹车颠簸且无空调，对老人膝盖极不友好。</li>
@@ -195,13 +251,18 @@
           </ul>
         </div>
 
-        <div class="toolbox-card">
+        <div class="toolbox-card" id="tb-packing">
           <h3>🎒 1月底–2月初清迈老人康养打包清单</h3>
           <p class="muted-small">1月底至2月初早晚约 14–17°C，中午约 28–31°C，昼夜温差近 15°C；2月初偶有轻度空气干燥/早春烟雾。</p>
+          <div class="pack-progress-head">
+            <span id="pack-progress-text">已备齐 0 / 10 项</span>
+            <button type="button" class="text-link-btn" id="btn-toggle-pack-all">全部勾选</button>
+          </div>
+          <div class="pack-bar-track"><div class="pack-bar-fill" id="pack-bar-fill" style="width:0%"></div></div>
           <div class="checklist-grid" id="packing-checklist"></div>
         </div>
 
-        <div class="toolbox-card">
+        <div class="toolbox-card" id="tb-hospital">
           <h3>🏥 清迈重要应急电话与医院定位</h3>
           <div class="emergency-list">
             <div class="emergency-item">
@@ -233,7 +294,7 @@
           </div>
         </div>
 
-        <div class="toolbox-card">
+        <div class="toolbox-card" id="tb-backup">
           <h3>💾 方案备份与跨设备同步</h3>
           <p class="muted-small">您锁定的酒店、必吃、必体验和全部勾选均自动保存在当前浏览器中，也可通过「🔗 分享」生成同步链接，或导出 JSON 备份文件长期保存。</p>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -248,70 +309,80 @@
       </div>
     </section>
 
-    <!-- Right Column: Live Interactive Chiang Mai Map -->
+    <!-- Right Column: Docked Map Chrome + Unobstructed Live Chiang Mai Map -->
     <section class="map-column" id="map-column" aria-label="清迈真实互动地图">
-      <!-- Map Pick-Location Hint Banner (Hidden unless user clicks "在地图上点选位置") -->
-      <div class="map-pick-banner hidden" id="map-pick-banner">
-        <span>🎯 请直接在清迈地图上点击目标位置，即可自动填入精准经纬度</span>
-        <button id="btn-cancel-pick" class="map-pick-cancel">取消选点</button>
-      </div>
-
-      <div class="map-toolbar">
-        <div class="map-mode-group">
-          <button class="map-chip active" id="map-mode-day" data-map-mode="day">📍 当日路线</button>
-          <button class="map-chip" id="map-mode-confirmed" data-map-mode="confirmed">⭐ 仅看已确定</button>
-          <button class="map-chip" id="map-mode-all" data-map-mode="all">🗺️ 9日全景</button>
+      <!-- Docked Map Control Header (Never collides with map markers or zoom buttons!) -->
+      <div class="map-chrome-top">
+        <div class="map-toolbar">
+          <div class="map-mode-group">
+            <button class="map-chip active" id="map-mode-day" data-map-mode="day">📍 当日路线</button>
+            <button class="map-chip" id="map-mode-confirmed" data-map-mode="confirmed">⭐ 仅看已确定</button>
+            <button class="map-chip" id="map-mode-all" data-map-mode="all">🗺️ 9日全景</button>
+          </div>
+          <div class="map-tool-right">
+            <button class="map-chip festival-chip" id="toggle-parade" aria-pressed="false" title="在地图上叠加2027清迈鲜花节花车巡游路线与封路提示">
+              🌺 花车巡游
+            </button>
+            <button class="map-chip" id="toggle-alts" aria-pressed="true" title="在地图上显示当日可切换的备选地点">
+              🔀 备选点
+            </button>
+            <select id="basemap-select" class="basemap-select" aria-label="切换地图底图">
+              <option value="zh_google">中文详图 (Google中文)</option>
+              <option value="zh_hybrid">中文卫星 (卫星+中文标注)</option>
+              <option value="topo">地形底图 + 中文地标 (免梯)</option>
+              <option value="osm">街道底图 + 中文地标 (OSM)</option>
+            </select>
+            <button class="map-chip icon-only" id="btn-fit-bounds" title="重新居中适配当前路线">🎯</button>
+          </div>
         </div>
-        <div class="map-tool-right">
-          <button class="map-chip festival-chip" id="toggle-parade" aria-pressed="false" title="在地图上叠加2027清迈鲜花节花车巡游路线与封路提示">
-            🌺 花车巡游
-          </button>
-          <button class="map-chip" id="toggle-alts" aria-pressed="true" title="在地图上显示当日可切换的备选地点">
-            🔀 备选点
-          </button>
-          <select id="basemap-select" class="basemap-select" aria-label="切换地图底图">
-            <option value="zh_google">中文详图 (Google中文)</option>
-            <option value="zh_hybrid">中文卫星 (卫星+中文标注)</option>
-            <option value="topo">地形底图 + 中文地标 (免梯直连)</option>
-            <option value="osm">街道底图 + 中文地标 (OSM)</option>
-          </select>
-          <button class="map-chip icon-only" id="btn-fit-bounds" title="重新居中适配当前路线">🎯</button>
+
+        <!-- Contextual Overview Category Filter Row (Clean flow, zero overlap!) -->
+        <div class="map-overview-filters hidden" id="map-overview-filters">
+          <button class="ov-chip active" data-cat="all">全部地点</button>
+          <button class="ov-chip" data-cat="hotel">🏨 住宿酒店</button>
+          <button class="ov-chip" data-cat="attraction">🌺 景点/花展</button>
+          <button class="ov-chip" data-cat="food">🍜 美食餐厅</button>
+          <button class="ov-chip" data-cat="relax">💆 SPA/茶歇</button>
+          <button class="ov-chip" data-cat="market">🛍️ 市集/交通</button>
+        </div>
+
+        <!-- Clean Docked Status Strip & Mobile Map Collapse Toggle -->
+        <div class="map-status-bar">
+          <div class="map-status-pill" id="map-status-pill"></div>
+          <div class="map-size-controls">
+            <button type="button" class="map-size-btn" id="btn-toggle-map-collapse" aria-pressed="false">▾ 收起地图</button>
+          </div>
+        </div>
+
+        <!-- Coordinate Picking Hint Bar -->
+        <div class="map-pick-banner hidden" id="map-pick-banner">
+          <span>🎯 请直接在下方清迈地图上点击目标位置，自动填入精准经纬度</span>
+          <button id="btn-cancel-pick" class="map-pick-cancel">取消选点</button>
         </div>
       </div>
 
-      <!-- Map Category Filter Strip (Visible in Overview Mode) -->
-      <div class="map-overview-filters hidden" id="map-overview-filters">
-        <button class="ov-chip active" data-cat="all">全部地点</button>
-        <button class="ov-chip" data-cat="hotel">🏨 住宿酒店</button>
-        <button class="ov-chip" data-cat="attraction">🌺 景点/花展</button>
-        <button class="ov-chip" data-cat="food">🍜 美食餐厅</button>
-        <button class="ov-chip" data-cat="relax">💆 SPA/茶歇</button>
-        <button class="ov-chip" data-cat="market">🛍️ 市集/交通</button>
+      <!-- Unobstructed Map Canvas Stage -->
+      <div class="map-stage" id="map-stage">
+        <div id="chiangmai-map"></div>
+
+        <!-- Compact Legend (Cleanly clear of bottom-right zoom buttons) -->
+        <div class="map-legend" id="map-legend">
+          <div class="legend-item"><span class="dot confirmed"></span>★ 已确定</div>
+          <div class="legend-item"><span class="dot primary"></span>待定路线</div>
+          <div class="legend-item"><span class="dot alt"></span>备选点</div>
+          <div class="legend-item"><span class="line-swatch parade"></span>花车巡游</div>
+        </div>
       </div>
-
-      <!-- The Leaflet Map Container -->
-      <div id="chiangmai-map"></div>
-
-      <!-- Floating Map Legend -->
-      <div class="map-legend" id="map-legend">
-        <div class="legend-item"><span class="dot confirmed"></span>★ 已确定(必吃/必体验/已订酒店)</div>
-        <div class="legend-item"><span class="dot primary"></span>待定推荐路线</div>
-        <div class="legend-item"><span class="dot alt"></span>可切换备选</div>
-        <div class="legend-item"><span class="line-swatch parade"></span>花车巡游路线</div>
-      </div>
-
-      <!-- Floating Status Pill -->
-      <div class="map-status-pill" id="map-status-pill"></div>
     </section>
   </main>
 
   <!-- Mobile Floating Switch between List & Fullscreen Map -->
-  <button id="mobile-map-toggle" class="mobile-fab" aria-label="切换地图视图">
+  <button id="mobile-map-toggle" class="mobile-fab" aria-label="切换全屏地图视图">
     <span id="mobile-fab-icon">🗺️</span>
     <span id="mobile-fab-text">全屏看地图</span>
   </button>
 
-  <!-- Large Phrase Card Modal (for showing to Thai staff) -->
+  <!-- Large Phrase Card Modal -->
   <div class="modal-backdrop hidden" id="phrase-modal" role="dialog" aria-modal="true" aria-labelledby="modal-zh">
     <div class="phrase-modal-card">
       <button class="modal-close" id="phrase-modal-close" aria-label="关闭">✕</button>
@@ -324,7 +395,7 @@
     </div>
   </div>
 
-  <!-- Lock / Confirm Existing Slot or Food Modal -->
+  <!-- Lock / Confirm Existing Slot or Custom Anchor Modal -->
   <div class="modal-backdrop hidden" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cm-modal-title">
     <div class="editor-modal-card">
       <button class="modal-close" id="cm-modal-close" aria-label="关闭">✕</button>
@@ -404,7 +475,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="js/data.js?v=20261227c"></script>
-  <script src="js/app.js?v=20261227c"></script>
+  <script src="js/data.js?v=20261227d"></script>
+  <script src="js/app.js?v=20261227d"></script>
 </body>
 </html>

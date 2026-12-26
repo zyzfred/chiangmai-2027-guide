@@ -55,6 +55,7 @@
       basemap: "zh_google",
       basemapZhDefaulted: true,
       foodFilter: "all",
+      foodQuery: "",
       largeText: false
     };
   }
@@ -451,7 +452,7 @@
     document.getElementById("confirm-modal").classList.add("hidden");
     document.getElementById("map-pick-banner").classList.remove("hidden");
     document.body.classList.add("picking-map-coord");
-    if (window.innerWidth <= 960) {
+    if (window.innerWidth <= 759) {
       document.body.classList.add("mobile-map-fullscreen");
       setTimeout(() => map.invalidateSize(), 180);
     }
@@ -462,7 +463,7 @@
     isPickingMapCoord = false;
     document.getElementById("map-pick-banner").classList.add("hidden");
     document.body.classList.remove("picking-map-coord");
-    if (window.innerWidth <= 960) {
+    if (window.innerWidth <= 759) {
       document.body.classList.remove("mobile-map-fullscreen");
       setTimeout(() => map.invalidateSize(), 180);
     }
@@ -1088,20 +1089,36 @@
   }
 
   function flyToPlace(place, markerKey = null) {
-    if (window.innerWidth <= 960 && !document.body.classList.contains("mobile-map-fullscreen")) {
+    const mapCol = document.getElementById("map-column");
+    const collapseBtn = document.getElementById("btn-toggle-map-collapse");
+    let wasCollapsed = false;
+    if (mapCol && mapCol.classList.contains("is-collapsed")) {
+      mapCol.classList.remove("is-collapsed");
+      wasCollapsed = true;
+      if (collapseBtn) {
+        collapseBtn.setAttribute("aria-pressed", "false");
+        collapseBtn.textContent = "▾ 收起地图";
+      }
+    }
+    if (window.innerWidth <= 759 && !document.body.classList.contains("mobile-map-fullscreen")) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
-    map.flyTo([place.lat, place.lng], 15, { duration: 0.7 });
-    if (markerKey && activeMarkersByKey[markerKey]) {
-      setTimeout(() => activeMarkersByKey[markerKey].openPopup(), 380);
-    } else {
-      setTimeout(() => {
-        L.popup({ maxWidth: 310 })
-          .setLatLng([place.lat, place.lng])
-          .setContent(buildPopupHtml(place))
-          .openOn(map);
-      }, 420);
-    }
+    const doFly = () => {
+      if (wasCollapsed) map.invalidateSize();
+      map.flyTo([place.lat, place.lng], 15, { duration: 0.7 });
+      if (markerKey && activeMarkersByKey[markerKey]) {
+        setTimeout(() => activeMarkersByKey[markerKey].openPopup(), 380);
+      } else {
+        setTimeout(() => {
+          L.popup({ maxWidth: 310 })
+            .setLatLng([place.lat, place.lng])
+            .setContent(buildPopupHtml(place))
+            .openOn(map);
+        }, 420);
+      }
+    };
+    if (wasCollapsed) setTimeout(doFly, 240);
+    else doFly();
   }
 
   function highlightCard(key) {
@@ -1150,9 +1167,28 @@
   }
 
   // ---------- Render Tab 1: Itinerary ----------
+  function selectDay(dayNum, scrollTop = false) {
+    const clamped = Math.max(1, Math.min(DAYS.length, dayNum));
+    state.activeDay = clamped;
+    state.mapMode = "day";
+    if (clamped === 8 && !state.showParade) {
+      state.showParade = true;
+      renderParadeOverlay();
+    }
+    document.querySelectorAll(".scenario-btn").forEach(b => b.classList.remove("active"));
+    saveState();
+    renderDayRibbon();
+    renderActiveDay();
+    renderMap(true);
+    if (scrollTop) {
+      document.getElementById("panel-column").scrollTop = 0;
+      if (window.innerWidth <= 759) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
   function renderDayRibbon() {
     const ribbon = document.getElementById("day-ribbon");
-    ribbon.innerHTML = DAYS.map(d => {
+    const dayBtns = DAYS.map(d => {
       const isActive = d.day === state.activeDay;
       const confCount = getConfirmedCountForDay(d.day);
       return `
@@ -1163,10 +1199,23 @@
             <span>${d.weekday}</span>
           </div>
           <div class="day-pill-date">${d.date}</div>
-          <div class="day-pill-tag">${d.festival ? "🌺 " : ""}${d.shortTag}</div>
+          <div class="day-pill-tag">${d.festival ? "🌺" : ""}${d.shortTag}</div>
         </button>
       `;
     }).join("");
+
+    const overviewTile = `
+      <button class="day-pill overview-shortcut" id="btn-day-grid-overview" type="button" title="在清迈地图总览全部9天地点">
+        <span style="font-size:15px;">🗺️</span>
+        <span style="font-size:11.5px;font-weight:800;">9日全图</span>
+      </button>
+    `;
+    ribbon.innerHTML = dayBtns + overviewTile;
+
+    const prevBtn = document.getElementById("btn-prev-day");
+    const nextBtn = document.getElementById("btn-next-day");
+    if (prevBtn) prevBtn.disabled = state.activeDay <= 1;
+    if (nextBtn) nextBtn.disabled = state.activeDay >= DAYS.length;
   }
 
   function renderActiveDay() {
@@ -1392,6 +1441,20 @@
     document.getElementById("timeline-list").innerHTML = customHtml + slotsHtml;
     document.getElementById("day-footer-note").innerHTML = dayObj.tips;
 
+    // Render bottom prev/next day bar for effortless browsing to Day 8 / Day 9
+    const prevDay = DAYS.find(d => d.day === dayObj.day - 1);
+    const nextDay = DAYS.find(d => d.day === dayObj.day + 1);
+    document.getElementById("day-bottom-nav").innerHTML = `
+      <button type="button" class="day-nav-big-btn" id="btn-bottom-prev" ${prevDay ? "" : "disabled"}>
+        ${prevDay ? `‹ 上一天：D${prevDay.day} ${prevDay.date}（${prevDay.shortTag}）` : "已是第一天"}
+      </button>
+      <button type="button" class="day-nav-big-btn" id="btn-bottom-next" ${nextDay ? "" : "disabled"}>
+        ${nextDay ? `下一天：D${nextDay.day} ${nextDay.date}（${nextDay.shortTag}） ›` : "已是返程日"}
+      </button>
+    `;
+    document.getElementById("btn-bottom-prev")?.addEventListener("click", () => selectDay(dayObj.day - 1, true));
+    document.getElementById("btn-bottom-next")?.addEventListener("click", () => selectDay(dayObj.day + 1, true));
+
     document.getElementById("btn-change-hotel-shortcut")?.addEventListener("click", () => switchTab("hotels"));
     document.getElementById("btn-hero-parade")?.addEventListener("click", () => {
       state.showParade = true;
@@ -1489,12 +1552,16 @@
             .join("");
 
     document.getElementById("confirmed-hub").innerHTML = `
+      <div class="hub-quick-actions">
+        <button type="button" class="hub-quick-btn" id="hub-qa-nye">🏮 快速锁定「2月5日除夕年夜饭」</button>
+        <button type="button" class="hub-quick-btn" id="hub-qa-flight">✈️ 补录「往返航班号 &amp; 接送机」</button>
+      </div>
       ${hotelSection}
       <div class="hub-section">
         <div class="hub-section-head">
           <h3>⭐ 3. 已确定必吃餐厅 &amp; 必体验项目（${summary.items.length} 项）</h3>
-          <div style="display:flex;gap:6px;">
-            <button class="action-chip" id="hub-map-confirmed">🗺️ 仅在地图看已确定</button>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="action-chip" id="hub-map-confirmed">🗺️ 仅看已确定地图</button>
             <button class="action-chip lock-btn" id="hub-add-new">＋ 新增一项</button>
           </div>
         </div>
@@ -1502,6 +1569,13 @@
       </div>
     `;
 
+    document.getElementById("hub-qa-nye")?.addEventListener("click", () => openSlotLockModal("d7_s4"));
+    document.getElementById("hub-qa-flight")?.addEventListener("click", () => {
+      openNewCustomModal(1, PLACES.cnx_airport, null);
+      document.getElementById("cf-type").value = "flight";
+      document.getElementById("cf-name").value = "去程航班抵达清迈机场（CNX）";
+      document.getElementById("cf-time").value = "14:00 落地";
+    });
     document.getElementById("hub-go-hotels")?.addEventListener("click", () => switchTab("hotels"));
     document.getElementById("hub-add-new")?.addEventListener("click", () => openNewCustomModal(state.activeDay));
     document.getElementById("hub-map-confirmed")?.addEventListener("click", () => {
@@ -1598,6 +1672,14 @@
           <span>${state.stage2Confirmed && state.stage2Meta.pricePerRoom ? "实付" : "约"} ¥${p2}/间/晚 × 8间夜 ≈ ¥${cost2.toLocaleString()}</span>
         </div>
       </div>
+      <div class="hotel-presets-bar">
+        <div class="hotel-presets-label">⚡ 一键试算推荐双酒店搭配（不覆盖已预订锁定项）：</div>
+        <div class="hotel-presets-row">
+          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_u_nimman" data-preset-h2="hotel_ratilanna">✨ 平衡轻奢 ¥13,920</button>
+          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_l_nimman" data-preset-h2="hotel_melia">💰 高性价比 ¥11,520</button>
+          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_the_rim" data-preset-h2="hotel_na_nirand">🌿 古城+雨树 ¥13,920</button>
+        </div>
+      </div>
     `;
 
     const renderStageCards = (stageNum, containerId) => {
@@ -1678,13 +1760,40 @@
   }
 
   // ---------- Render Tab 4: Food Directory ----------
-  function renderFoodTab() {
+  function getFilteredFoods() {
     const filter = state.foodFilter;
+    const q = (state.foodQuery || "").trim().toLowerCase();
     const foods = Object.values(PLACES).filter(p => p.cat === "food");
-    const filtered = foods.filter(f => filter === "all" || (f.foodTags || []).includes(filter));
+    return foods.filter(f => {
+      const catOk = filter === "all" || (f.foodTags || []).includes(filter);
+      if (!catOk) return false;
+      if (!q) return true;
+      const hay = `${f.name} ${f.en} ${f.desc} ${f.elderDish || ""} ${f.coupleDish || ""}`.toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  function renderFoodTab() {
+    const filtered = getFilteredFoods();
+    const summary = getAllConfirmedSummary();
+    const bookedByName = new Map();
+    summary.items.forEach(it => {
+      if (it.place && it.place.id) bookedByName.set(it.place.id, `🔒 已定 D${it.day} ${it.time}`);
+    });
+
+    const metaEl = document.getElementById("food-meta-bar");
+    if (metaEl) {
+      metaEl.innerHTML = `<span>当前显示 <strong>${filtered.length}</strong> 家老人友好精选餐厅</span><span>点击卡片「📍 地图定位」即时查看位置</span>`;
+    }
+
+    if (filtered.length === 0) {
+      document.getElementById("food-grid").innerHTML = `<div class="hub-empty">没有找到匹配的餐厅，试试清空搜索词或点「全部推荐」</div>`;
+      return;
+    }
 
     document.getElementById("food-grid").innerHTML = filtered
       .map(f => {
+        const bookedLabel = bookedByName.get(f.id);
         const spiceBadge =
           f.spiceLevel === "zero"
             ? `<span class="tag-pill mild">🥢 天生零辣</span>`
@@ -1693,9 +1802,10 @@
           ? `<span class="tag-pill" style="background:var(--rose-soft);color:var(--rose);">🏮 适合除夕年夜饭</span>`
           : "";
         return `
-          <div class="food-card">
+          <div class="food-card ${bookedLabel ? "is-booked-food" : ""}">
             <div class="food-head">
               <div>
+                ${bookedLabel ? `<div style="margin-bottom:4px;"><span class="slot-status-badge confirmed">${escapeHtml(bookedLabel)}</span></div>` : ""}
                 <h4 class="food-title">${f.name}</h4>
                 <div class="hotel-en">${f.en}</div>
               </div>
@@ -1718,7 +1828,7 @@
               </div>
             </div>
             <div class="slot-actions">
-              <button class="action-chip lock-btn" data-food-lock="${f.id}">📌 设为必吃（定日期时间）</button>
+              <button class="action-chip ${bookedLabel ? "locked-active" : "lock-btn"}" data-food-lock="${f.id}">${bookedLabel ? "📌 再加一顿/改期" : "📌 设为必吃（定日期时间）"}</button>
               <button class="action-chip primary" data-jump-place="${f.id}">📍 地图定位</button>
               <a class="action-chip" href="${googleMapsUrl(f)}" target="_blank" rel="noopener">🧭 导航</a>
               <button class="action-chip" data-copy-addr="${escapeAttr(f.grabAddress)}">🚗 复制Grab</button>
@@ -1741,8 +1851,10 @@
     `
     ).join("");
 
+    let checkedCount = 0;
     document.getElementById("packing-checklist").innerHTML = PACKING_LIST.map(item => {
       const checked = Boolean(state.packedItems[item.id]);
+      if (checked) checkedCount += 1;
       return `
         <label class="check-item ${checked ? "checked" : ""}">
           <input type="checkbox" data-pack-id="${item.id}" ${checked ? "checked" : ""} />
@@ -1750,6 +1862,14 @@
         </label>
       `;
     }).join("");
+
+    const pct = Math.round((checkedCount / PACKING_LIST.length) * 100);
+    const progText = document.getElementById("pack-progress-text");
+    const progBar = document.getElementById("pack-bar-fill");
+    const toggleAllBtn = document.getElementById("btn-toggle-pack-all");
+    if (progText) progText.textContent = `已备齐 ${checkedCount} / ${PACKING_LIST.length} 项（${pct}%）`;
+    if (progBar) progBar.style.width = `${pct}%`;
+    if (toggleAllBtn) toggleAllBtn.textContent = checkedCount === PACKING_LIST.length ? "清空勾选" : "全部勾选";
   }
 
   // ---------- Confirm / Edit Modals ----------
@@ -1943,23 +2063,22 @@
     document.getElementById("btn-add-confirmed").addEventListener("click", () => openNewCustomModal(state.activeDay));
     document.getElementById("btn-add-day-anchor").addEventListener("click", () => openNewCustomModal(state.activeDay));
 
-    // Day Ribbon
+    // Day Ribbon + Prev/Next Day + 9-Day Overview Shortcut
     document.getElementById("day-ribbon").addEventListener("click", e => {
-      const btn = e.target.closest(".day-pill");
-      if (!btn) return;
-      const dayNum = Number(btn.dataset.day);
-      state.activeDay = dayNum;
-      state.mapMode = "day";
-      if (dayNum === 8 && !state.showParade) {
-        state.showParade = true;
-        renderParadeOverlay();
+      if (e.target.closest("#btn-day-grid-overview")) {
+        state.mapMode = "all";
+        saveState();
+        renderMap(true);
+        showToast("🗺️ 地图已切换为 9 日清迈全景总览");
+        return;
       }
-      document.querySelectorAll(".scenario-btn").forEach(b => b.classList.remove("active"));
-      saveState();
-      renderDayRibbon();
-      renderActiveDay();
-      renderMap(true);
+      const btn = e.target.closest(".day-pill[data-day]");
+      if (!btn) return;
+      selectDay(Number(btn.dataset.day), false);
     });
+
+    document.getElementById("btn-prev-day").addEventListener("click", () => selectDay(state.activeDay - 1, false));
+    document.getElementById("btn-next-day").addEventListener("click", () => selectDay(state.activeDay + 1, false));
 
     // Scenario Bar
     document.getElementById("scenario-bar").addEventListener("click", e => {
@@ -2068,8 +2187,24 @@
       }
     });
 
-    // Hotel Tab Delegations
+    // Hotel Tab Delegations (including 1-click budget presets!)
     document.getElementById("view-hotels").addEventListener("click", e => {
+      const presetBtn = e.target.closest("[data-preset-h1]");
+      if (presetBtn) {
+        const h1Id = presetBtn.dataset.presetH1;
+        const h2Id = presetBtn.dataset.presetH2;
+        if (!state.stage1Confirmed) state.stage1Hotel = h1Id;
+        if (!state.stage2Confirmed) state.stage2Hotel = h2Id;
+        saveState();
+        renderAll();
+        state.mapMode = "all";
+        state.overviewCat = "hotel";
+        document.querySelectorAll(".ov-chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "hotel"));
+        renderMap(true);
+        showToast("🏨 已切换对比组合并在地图标出两家酒店位置！");
+        return;
+      }
+
       const chooseBtn = e.target.closest("[data-choose-hotel]");
       if (chooseBtn) {
         const hid = chooseBtn.dataset.chooseHotel;
@@ -2107,7 +2242,46 @@
       }
     });
 
-    // Food Filters & Lock Actions
+    // Food Search, Filters, Map-Sync & Lock Actions
+    document.getElementById("food-search-input")?.addEventListener("input", e => {
+      state.foodQuery = e.target.value;
+      renderFoodTab();
+    });
+
+    document.getElementById("btn-map-filtered-foods")?.addEventListener("click", () => {
+      const list = getFilteredFoods();
+      if (!list.length) {
+        showToast("当前筛选结果为空");
+        return;
+      }
+      state.mapMode = "all";
+      state.overviewCat = "food";
+      document.querySelectorAll(".ov-chip").forEach(c => c.classList.toggle("active", c.dataset.cat === "food"));
+      activeRouteLayer.clearLayers();
+      altMarkersLayer.clearLayers();
+      overviewLayer.clearLayers();
+      const bounds = [];
+      list.forEach(p => {
+        const icon = L.divIcon({
+          className: "",
+          html: `<div class="cm-marker overview cat-food">🍜</div>`,
+          iconSize: [32, 32],
+          iconAnchor: [16, 16]
+        });
+        const m = L.marker([p.lat, p.lng], { icon }).addTo(overviewLayer);
+        m.bindPopup(buildPopupHtml(p, { kicker: "🍜 筛选出的清淡美食" }));
+        bounds.push([p.lat, p.lng]);
+      });
+      document.getElementById("map-mode-day").classList.remove("active");
+      document.getElementById("map-mode-confirmed").classList.remove("active");
+      document.getElementById("map-mode-all").classList.add("active");
+      document.getElementById("map-overview-filters").classList.remove("hidden");
+      document.getElementById("map-status-pill").textContent = `🍜 地图已高亮当前筛选的 ${list.length} 家餐厅`;
+      if (bounds.length) map.fitBounds(L.latLngBounds(bounds), { padding: [50, 50], maxZoom: 14.5 });
+      if (window.innerWidth <= 759) window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`🗺️ 已在清迈中文地图标出 ${list.length} 家筛选餐厅`);
+    });
+
     document.getElementById("food-filters").addEventListener("click", e => {
       const chip = e.target.closest(".filter-chip");
       if (!chip) return;
@@ -2434,6 +2608,49 @@
     document.getElementById("phrase-modal-close").addEventListener("click", () => modal.classList.add("hidden"));
     modal.addEventListener("click", e => {
       if (e.target === modal) modal.classList.add("hidden");
+    });
+
+    // Toolbox: THB <-> RMB Quick Converter & Pack All Toggle
+    const FX_RATE = 4.8;
+    const fxThb = document.getElementById("fx-thb");
+    const fxRmb = document.getElementById("fx-rmb");
+    fxThb?.addEventListener("input", () => {
+      const v = parseFloat(fxThb.value) || 0;
+      fxRmb.value = (v / FX_RATE).toFixed(1).replace(/\.0$/, "");
+    });
+    fxRmb?.addEventListener("input", () => {
+      const v = parseFloat(fxRmb.value) || 0;
+      fxThb.value = Math.round(v * FX_RATE);
+    });
+    document.querySelectorAll("[data-fx-thb]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const thb = Number(btn.dataset.fxThb);
+        fxThb.value = thb;
+        fxRmb.value = (thb / FX_RATE).toFixed(1).replace(/\.0$/, "");
+      });
+    });
+
+    document.getElementById("btn-toggle-pack-all")?.addEventListener("click", () => {
+      const allDone = PACKING_LIST.every(i => state.packedItems[i.id]);
+      PACKING_LIST.forEach(i => (state.packedItems[i.id] = !allDone));
+      saveState();
+      renderToolbox();
+    });
+
+    // Mobile Map Collapse Toggle & Viewport Resize Handling
+    const collapseBtn = document.getElementById("btn-toggle-map-collapse");
+    collapseBtn?.addEventListener("click", () => {
+      const col = document.getElementById("map-column");
+      const collapsed = col.classList.toggle("is-collapsed");
+      collapseBtn.setAttribute("aria-pressed", collapsed ? "true" : "false");
+      collapseBtn.textContent = collapsed ? "▸ 展开地图" : "▾ 收起地图";
+      if (!collapsed) setTimeout(() => map.invalidateSize(), 260);
+    });
+
+    let resizeTimer = null;
+    window.addEventListener("resize", () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => map && map.invalidateSize(), 180);
     });
 
     // Mobile Fullscreen Map Toggle
