@@ -73,23 +73,27 @@
 
   const BASEMAPS = {
     zh_google: {
+      label: "中文详图 (Google中文)",
       url: "https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&gl=CN&x={x}&y={y}&z={z}",
       subdomains: "0123",
       attr: "&copy; Google 地图 (中文)",
       hasNativeZh: true
     },
     zh_hybrid: {
+      label: "中文卫星 (卫星+中文标注)",
       url: "https://mt{s}.google.com/vt/lyrs=y&hl=zh-CN&gl=CN&x={x}&y={y}&z={z}",
       subdomains: "0123",
       attr: "&copy; Google 卫星地图 (中文)",
       hasNativeZh: true
     },
     topo: {
+      label: "地形底图 + 中文地标 (免梯直连)",
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
       attr: "Tiles &copy; Esri · 中文地标覆盖层",
       hasNativeZh: false
     },
     osm: {
+      label: "街道底图 + 中文地标 (OSM)",
       url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       attr: "&copy; OpenStreetMap · 中文地标覆盖层",
       hasNativeZh: false
@@ -488,7 +492,7 @@
     });
   }
 
-  function setBasemap(key) {
+  function setBasemap(key, announce = false) {
     const validKey = BASEMAPS[key] ? key : "zh_google";
     const cfg = BASEMAPS[validKey];
     if (tileLayer) map.removeLayer(tileLayer);
@@ -507,7 +511,7 @@
     newLayer.on("tileerror", () => {
       failedTiles += 1;
       // If user is in China without VPN and Google tiles fail, auto-fallback to Esri Topo + Chinese Landmark Labels!
-      if (!fallbackTriggered && loadedTiles === 0 && failedTiles >= 4 && (validKey === "zh_google" || validKey === "zh_hybrid")) {
+      if (!fallbackTriggered && loadedTiles === 0 && failedTiles >= 6 && (validKey === "zh_google" || validKey === "zh_hybrid")) {
         fallbackTriggered = true;
         setBasemap("topo");
         showToast("🇨🇳 当前网络无法直连 Google 地图，已自动切换为「地形底图 + 清迈中文地标」");
@@ -518,6 +522,9 @@
     state.basemap = validKey;
     document.getElementById("basemap-select").value = validKey;
     renderZhZoneLabels();
+    if (announce) {
+      showToast(`🗺️ 已切换地图：${cfg.label}`);
+    }
   }
 
   // ---------- Flower Festival Parade Overlay ----------
@@ -2379,7 +2386,7 @@
     });
 
     document.getElementById("basemap-select").addEventListener("change", e => {
-      setBasemap(e.target.value);
+      setBasemap(e.target.value, true);
       saveState();
     });
 

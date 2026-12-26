@@ -1878,11 +1878,13 @@ button, select, input {
     display: none;
   }
 
-  .map-status-pill {
+  .map-status-pill,
+  .map-column.has-overview-filters .map-status-pill {
     top: auto;
     bottom: 10px;
     left: 10px;
     right: 54px;
+    height: auto;
     max-width: calc(100% - 64px);
   }
 
@@ -1901,6 +1903,11 @@ button, select, input {
 
   body.mobile-map-fullscreen .map-status-pill {
     top: 56px;
+    bottom: auto;
+  }
+
+  body.mobile-map-fullscreen .map-column.has-overview-filters .map-status-pill {
+    top: 96px;
     bottom: auto;
   }
 
