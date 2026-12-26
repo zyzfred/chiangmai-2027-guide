@@ -52,7 +52,8 @@
       overviewCat: "all",
       showParade: false,
       showAlts: true,
-      basemap: "osm",
+      basemap: "zh_google",
+      basemapZhDefaulted: true,
       foodFilter: "all",
       largeText: false
     };
@@ -65,28 +66,48 @@
   let altMarkersLayer = null;
   let overviewLayer = null;
   let paradeLayer = null;
+  let zhZoneLabelLayer = null;
   let activeMarkersByKey = {};
   let isPickingMapCoord = false;
   let pendingModalReopen = false;
 
   const BASEMAPS = {
-    osm: {
-      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
-      attr: "&copy; OpenStreetMap contributors"
+    zh_google: {
+      url: "https://mt{s}.google.com/vt/lyrs=m&hl=zh-CN&gl=CN&x={x}&y={y}&z={z}",
+      subdomains: "0123",
+      attr: "&copy; Google 地图 (中文)",
+      hasNativeZh: true
+    },
+    zh_hybrid: {
+      url: "https://mt{s}.google.com/vt/lyrs=y&hl=zh-CN&gl=CN&x={x}&y={y}&z={z}",
+      subdomains: "0123",
+      attr: "&copy; Google 卫星地图 (中文)",
+      hasNativeZh: true
     },
     topo: {
       url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}",
-      attr: "Tiles &copy; Esri"
+      attr: "Tiles &copy; Esri · 中文地标覆盖层",
+      hasNativeZh: false
     },
-    hot: {
-      url: "https://{s}.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
-      attr: "&copy; OpenStreetMap contributors, HOT"
-    },
-    satellite: {
-      url: "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
-      attr: "Tiles &copy; Esri"
+    osm: {
+      url: "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      attr: "&copy; OpenStreetMap · 中文地标覆盖层",
+      hasNativeZh: false
     }
   };
+
+  // Curated Chinese zone & landmark labels (auto-shown on non-Chinese or fallback basemaps)
+  const ZH_ZONE_LABELS = [
+    { name: "清迈古城（护城河）", lat: 18.7885, lng: 98.9858 },
+    { name: "宁曼路商圈", lat: 18.7988, lng: 98.9675 },
+    { name: "湄平河畔度假区", lat: 18.7785, lng: 99.0040 },
+    { name: "清迈国际机场", lat: 18.7685, lng: 98.9625 },
+    { name: "素贴山双龙寺", lat: 18.8052, lng: 98.9216 },
+    { name: "塔佩门", lat: 18.7876, lng: 98.9934 },
+    { name: "瓦洛洛市场", lat: 18.7905, lng: 99.0006 },
+    { name: "皇家花园 · 夜间动物园", lat: 18.7465, lng: 98.9210 },
+    { name: "真心市集", lat: 18.8055, lng: 98.9887 }
+  ];
 
   // ---------- UTF-8 Safe Base64 for URL Sharing ----------
   function encodeUtf8Base64(obj) {
@@ -128,7 +149,7 @@
   }
 
   function mergeState(base, incoming) {
-    return {
+    const merged = {
       ...base,
       ...incoming,
       stage1Meta: { ...base.stage1Meta, ...(incoming.stage1Meta || {}) },
@@ -140,6 +161,12 @@
       doneSlots: { ...(incoming.doneSlots || {}) },
       packedItems: { ...(incoming.packedItems || {}) }
     };
+    // One-time migration: upgrade older saved "osm"/"voyager" preference to Chinese map default
+    if (!incoming.basemapZhDefaulted) {
+      merged.basemap = "zh_google";
+      merged.basemapZhDefaulted = true;
+    }
+    return merged;
   }
 
   function saveState() {
@@ -396,6 +423,9 @@
     altMarkersLayer = L.layerGroup().addTo(map);
     overviewLayer = L.layerGroup().addTo(map);
     paradeLayer = L.layerGroup().addTo(map);
+    zhZoneLabelLayer = L.layerGroup().addTo(map);
+
+    renderZhZoneLabels();
 
     // Coordinate Picking on Map Click
     map.on("click", e => {
@@ -438,13 +468,56 @@
     pendingModalReopen = false;
   }
 
+  function renderZhZoneLabels() {
+    if (!zhZoneLabelLayer) return;
+    zhZoneLabelLayer.clearLayers();
+    const cfg = BASEMAPS[state.basemap] || BASEMAPS.zh_google;
+    // Show curated Chinese district & landmark overlay on non-native-Chinese basemaps
+    if (cfg.hasNativeZh) return;
+    ZH_ZONE_LABELS.forEach(z => {
+      L.marker([z.lat, z.lng], {
+        interactive: false,
+        zIndexOffset: -200,
+        icon: L.divIcon({
+          className: "",
+          html: `<div class="cm-zh-zone-label">${z.name}</div>`,
+          iconSize: [0, 0],
+          iconAnchor: [45, 10]
+        })
+      }).addTo(zhZoneLabelLayer);
+    });
+  }
+
   function setBasemap(key) {
-    const validKey = BASEMAPS[key] ? key : "osm";
+    const validKey = BASEMAPS[key] ? key : "zh_google";
     const cfg = BASEMAPS[validKey];
     if (tileLayer) map.removeLayer(tileLayer);
-    tileLayer = L.tileLayer(cfg.url, { attribution: cfg.attr, maxZoom: 19 }).addTo(map);
+
+    const opts = { attribution: cfg.attr, maxZoom: 19 };
+    if (cfg.subdomains) opts.subdomains = cfg.subdomains;
+
+    let loadedTiles = 0;
+    let failedTiles = 0;
+    let fallbackTriggered = false;
+
+    const newLayer = L.tileLayer(cfg.url, opts);
+    newLayer.on("tileload", () => {
+      loadedTiles += 1;
+    });
+    newLayer.on("tileerror", () => {
+      failedTiles += 1;
+      // If user is in China without VPN and Google tiles fail, auto-fallback to Esri Topo + Chinese Landmark Labels!
+      if (!fallbackTriggered && loadedTiles === 0 && failedTiles >= 4 && (validKey === "zh_google" || validKey === "zh_hybrid")) {
+        fallbackTriggered = true;
+        setBasemap("topo");
+        showToast("🇨🇳 当前网络无法直连 Google 地图，已自动切换为「地形底图 + 清迈中文地标」");
+      }
+    });
+
+    tileLayer = newLayer.addTo(map);
     state.basemap = validKey;
     document.getElementById("basemap-select").value = validKey;
+    renderZhZoneLabels();
   }
 
   // ---------- Flower Festival Parade Overlay ----------

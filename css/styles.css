@@ -2494,3 +2494,18 @@ body.picking-map-coord #chiangmai-map {
     flex-direction: column;
   }
 }
+
+/* Clean Chinese District Watermark Labels (Active on fallback / satellite basemaps) */
+.cm-zh-zone-label {
+  background: rgba(255, 252, 245, 0.86);
+  color: #144338;
+  border: 1px solid rgba(29, 92, 78, 0.25);
+  border-radius: 6px;
+  padding: 2px 7px;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.12);
+  pointer-events: none;
+}
