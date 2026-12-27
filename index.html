@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="css/styles.css?v=20261227d" />
+  <link rel="stylesheet" href="css/styles.css?v=20261227e" />
 </head>
 <body>
   <!-- Top Header -->
@@ -20,7 +20,7 @@
         <div class="brand-badge">🌺 2027 春节·鲜花节</div>
         <div class="brand-titles">
           <h1>清迈全家慢游 · 动态地图攻略</h1>
-          <p class="brand-sub">✅ 1/30–2/7（9天8晚）· 2老人+2夫妻 · 住宿¥1万–1.5万</p>
+          <p class="brand-sub">🔒 机票+两段独栋已定 · 1/30 21:50抵 – 2/7 23:05返 · 实付住宿¥8,604</p>
         </div>
       </div>
 
@@ -115,8 +115,8 @@
       <!-- TAB 2: CONFIRMED ANCHORS HUB -->
       <div class="tab-view" id="view-confirmed">
         <div class="section-intro">
-          <h2>📌 已确定核心事项总览（行程锚点）</h2>
-          <p>当前<strong>仅出发与返程日期已敲定（2027.01.30 – 02.07）</strong>，其余均为推荐候选方案。今后每当您订好<strong>住宿</strong>、敲定某家<strong>必吃餐厅（时间+地点）</strong>或<strong>必须体验的项目（时间+地点）</strong>，都可在这里或行程卡片上一键锁定，系统会在全站与真实地图上用<strong>醒目红金星标</strong>高亮标识！</p>
+          <h2>📌 已确定核心事项总览（机票 + 两段住宿已锁定）</h2>
+          <p><strong>北京⇄清迈往返航班</strong>与<strong>前5晚东岸大宅 + 后3晚西岸独栋</strong>均已锁定并在真实中文地图上以红金星标高亮（出于公开网页隐私保护，护照号、房东电话与订单确认号已脱敏，请在 Airbnb / 航司 App 核对）。接下来可继续锁定<strong>除夕年夜饭</strong>、<strong>必吃餐厅</strong>与<strong>必体验项目</strong>！</p>
         </div>
 
         <div class="confirmed-hub" id="confirmed-hub"></div>
@@ -125,49 +125,66 @@
       <!-- TAB 3: HOTELS & BUDGET -->
       <div class="tab-view" id="view-hotels">
         <div class="section-intro">
-          <h2>🏨 住宿推荐与 ¥1万–1.5万 预算搭配器</h2>
-          <p>当前住宿默认处于<strong>「待定推荐」</strong>状态。您可以先切换不同推荐酒店对比地图路线和总预算；当实际下单订妥后，点击<strong>「🔒 确认已预订」</strong>（或录入自己订的其他酒店），地图和每日行程会立刻以<strong>金冠已预订徽章</strong>明确高亮！</p>
+          <h2>🏨 已预订两段独栋住宿 · 实付 ¥8,604.13</h2>
+          <p>您的两段 Airbnb 均已锁定为<strong>「🔒 已预订确认」</strong>，合计实付比原 ¥1万–1.5万 预算省出 <strong>¥1,396–6,396</strong>！前 5 晚住清迈东岸（1/30–2/4），后 3 晚转场西岸宁曼/松达区（2/4–2/7），并已针对 <strong>2/7 11:00 退房 → 23:05 红眼航班</strong>补充了机场旁午休房选项。</p>
         </div>
 
         <div class="budget-calculator" id="budget-calculator"></div>
 
         <div class="tab-sub-bar" id="hotel-stage-jump">
-          <a class="sub-pill active" href="#stage1-anchor">🏙️ 前4晚市区</a>
-          <a class="sub-pill" href="#stage2-anchor">🌊 后4晚河畔</a>
-          <a class="sub-pill" href="#hotel-remark-anchor">👴 老人房英文备注</a>
+          <a class="sub-pill active" href="#stage1-anchor">🔒 前5晚东岸 Siora House</a>
+          <a class="sub-pill" href="#stage2-anchor">🔒 后3晚西岸宁曼3卧</a>
+          <a class="sub-pill" href="#stage3-anchor">⭐ 2/7红眼午休房(可选)</a>
+          <a class="sub-pill" href="#hotel-remark-anchor">💬 联系房东英文模板</a>
         </div>
 
         <div class="hotel-stage-block" id="stage1-anchor">
           <div class="stage-heading">
             <div class="stage-heading-row">
-              <span class="stage-pill">阶段一 · 前4晚（1月30日 – 2月3日）</span>
+              <span class="stage-pill">阶段一 · 前5晚（1月30日 15:00 – 2月4日 12:00）</span>
               <span class="stage-lock-status" id="stage1-lock-badge"></span>
             </div>
-            <h3>市区便利据点 · 宁曼路 / 古城西侧</h3>
-            <p>方便落地安顿、逛真心市集/古城双寺、上素贴山，楼下平地好打车。</p>
+            <h3>东岸大宅据点 · Siora House（农帕康区）</h3>
+            <p>近尚泰东岸大商场、真心市集、瓦洛洛、湄平河东岸与曼谷医院，自带全套厨房与宽敞客厅。</p>
           </div>
           <div class="hotel-grid" id="hotel-stage-1"></div>
-          <button class="custom-hotel-btn" data-custom-hotel-stage="1">➕ 自己订了其他前4晚酒店？手动录入并锁定坐标</button>
+          <button class="custom-hotel-btn" data-custom-hotel-stage="1">✏️ 如需更改前5晚住宿坐标或备注</button>
         </div>
 
         <div class="hotel-stage-block" id="stage2-anchor">
           <div class="stage-heading">
             <div class="stage-heading-row">
-              <span class="stage-pill rose">阶段二 · 后4晚（2月3日 – 2月7日 · 含春节&amp;鲜花节）</span>
+              <span class="stage-pill rose">阶段二 · 后3晚（2月4日 15:00 – 2月7日 11:00 · 含除夕&amp;鲜花节）</span>
               <span class="stage-lock-status" id="stage2-lock-badge"></span>
             </div>
-            <h3>湄平河畔康养度假 · 静谧观礼据点</h3>
-            <p>毗邻湄平河与那瓦拉大桥，除夕年夜饭方便、大年初一清晨坐看鲜花节花车巡游不挤人！</p>
+            <h3>西岸黄金据点 · 宁曼 &amp; 松达门 3 卧独栋</h3>
+            <p>距农布哈德公园鲜花节主会场、宁曼扬子江粤菜、悟孟寺、艺术村均仅 4–6 分钟，完美避开初一封路区！</p>
           </div>
           <div class="hotel-grid" id="hotel-stage-2"></div>
-          <button class="custom-hotel-btn" data-custom-hotel-stage="2">➕ 自己订了其他后4晚酒店？手动录入并锁定坐标</button>
+          <button class="custom-hotel-btn" data-custom-hotel-stage="2">✏️ 如需更改后3晚住宿坐标或备注</button>
+        </div>
+
+        <div class="hotel-stage-block" id="stage3-anchor">
+          <div class="stage-heading">
+            <div class="stage-heading-row">
+              <span class="stage-pill" style="background:var(--gold-soft);color:var(--amber);">返程日可选 · 2月7日 14:00 – 19:00</span>
+              <span class="stage-lock-status pending">○ 按需加订（衔接23:05夜航）</span>
+            </div>
+            <h3>红眼航班老人休整方案（机场旁午休房）</h3>
+            <p>后3晚民宿 11:00 退房、航班 23:05 起飞：优先问房东 Kim 能否付费延退至 19:00；若不能，花约 ¥380 在机场旁开一间午休房最舒服！</p>
+          </div>
+          <div class="hotel-grid" id="hotel-stage-3"></div>
         </div>
 
         <div class="senior-tip-box" id="hotel-remark-anchor">
-          <h4>👴 预订老人房必抄的英文备注（下单时粘贴给酒店）</h4>
+          <h4>💬 发给两位 Airbnb 房东的必抄英文沟通模板（深夜入住 / 咨询延退）</h4>
           <div class="copy-card">
-            <code id="hotel-request-text">Traveling with 2 elderly parents with knee sensitivity. Kindly arrange 2 adjacent/connecting rooms on a quiet floor close to the elevator, away from main road noise, preferably with walk-in shower (no high step-in bathtub). Thank you!</code>
-            <button class="copy-mini-btn" data-copy-target="hotel-request-text">📋 复制备注</button>
+            <code id="hotel-request-text">[发给前5晚房东 Soraya · 告知深夜入住]
+Hi Soraya! We are a family of 4 (including 2 elderly parents). Our flight lands at CNX at 21:50 on Jan 30, so we expect to arrive at Siora House around 23:00. Could you please share the self check-in instructions and exact Google Maps pin for our private van driver? Thank you!
+
+[发给后3晚房东 Kim · 询问2月7日能否付费延迟退房]
+Hi Kim! We are traveling with 2 elderly parents and our return flight on Feb 7 departs at 23:05. Could you share the exact Google Maps pin, and let us know if a paid late checkout (around 18:00–19:00 on Feb 7) might be possible? Thank you so much!</code>
+            <button class="copy-mini-btn" data-copy-target="hotel-request-text">📋 复制双段英文沟通模板</button>
           </div>
         </div>
       </div>
@@ -475,7 +492,7 @@
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="js/data.js?v=20261227d"></script>
-  <script src="js/app.js?v=20261227d"></script>
+  <script src="js/data.js?v=20261227e"></script>
+  <script src="js/app.js?v=20261227e"></script>
 </body>
 </html>

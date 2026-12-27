@@ -9,6 +9,7 @@
 
 (() => {
   const {
+    TRIP_FLIGHTS,
     FLOWER_PARADE_ROUTE,
     PARADE_VIEWING_SPOTS,
     HOTELS,
@@ -18,12 +19,12 @@
     PACKING_LIST
   } = window.CM_DATA;
 
-  const STORAGE_KEY = "cm2027_dynamic_guide_v2";
+  const STORAGE_KEY = "cm2027_dynamic_guide_v3";
 
   const TYPE_META = {
     must_eat: { badge: "🍽️ 已确定 · 必吃", short: "必吃", icon: "🍽️" },
-    must_do: { badge: "⭐ 已确定 · 必体验", short: "必体验", icon: "⭐" },
-    flight: { badge: "✈️ 已确定 · 航班交通", short: "航班", icon: "✈️" }
+    must_do: { badge: "⭐ 已确定 · 必体验/入住", short: "必去", icon: "⭐" },
+    flight: { badge: "✈️ 已确定 · 航班", short: "航班", icon: "✈️" }
   };
 
   function getDefaultState() {
@@ -36,19 +37,63 @@
     return {
       activeTab: "itinerary",
       activeDay: 1,
-      stage1Hotel: "hotel_u_nimman",
-      stage1Confirmed: false,
-      stage1Meta: { bookingRef: "", note: "", pricePerRoom: null },
-      stage2Hotel: "hotel_ratilanna",
-      stage2Confirmed: false,
-      stage2Meta: { bookingRef: "", note: "", pricePerRoom: null },
+      stage1Hotel: "airbnb_siora",
+      stage1Confirmed: true,
+      stage1Meta: {
+        bookingRef: "Airbnb 已付款 ¥5,307.55（订单号见App）",
+        note: "1/30 15:00 入住（航班21:50抵，预计23:00到）– 2/4 12:00 退房 · 房东 Soraya",
+        totalPaid: 5307.55
+      },
+      stage2Hotel: "airbnb_suthep",
+      stage2Confirmed: true,
+      stage2Meta: {
+        bookingRef: "Airbnb 已付款 ¥3,296.58（订单号见App）",
+        note: "2/4 15:00 入住 – 2/7 11:00 退房 · 房东 Kim（可咨询2/7付费延退）",
+        totalPaid: 3296.58
+      },
       customHotels: {},
       selections,
-      confirmedSlots: {}, // { [slotId]: { type, time, bookingRef, note, optionId } }
-      customAnchors: [],  // [{ id, day, type, time, name, address, lat, lng, bookingRef, note, linkedPlaceId }]
+      confirmedSlots: {
+        d1_s1: {
+          type: "flight",
+          time: "17:45 北京 → 21:50 落地清迈CNX",
+          bookingRef: "托运 1×23KG · 手提 1×5KG",
+          note: "提前预约7座商务车举牌接机，22:40出关直奔东岸大宅",
+          optionId: "opt_d1_flight"
+        },
+        d1_s2: {
+          type: "must_do",
+          time: "约 23:00 深夜入住",
+          bookingRef: "Siora House · 前5晚已付 ¥5,307.55",
+          note: "出发前3天通过 Airbnb 告知房东 Soraya 约23:00抵达，顺路7-11买饮用水与明早简餐",
+          optionId: "opt_d1_checkin"
+        },
+        d6_s3: {
+          type: "must_do",
+          time: "15:00 办理入住",
+          bookingRef: "宁曼松达3卧独栋 · 后3晚已付 ¥3,296.58",
+          note: "房东 Kim · 距宁曼路、艺术村与农布哈德鲜花节主会场仅5–6分钟",
+          optionId: "opt_d6_checkin2"
+        },
+        d9_s1: {
+          type: "must_do",
+          time: "11:00 前退房",
+          bookingRef: "提前问房东 Kim 能否延退至晚间",
+          note: "核对托运 23KG / 手提 5KG，液体香薰与青草膏务必托运",
+          optionId: "opt_d9_checkout"
+        },
+        d9_s5: {
+          type: "flight",
+          time: "23:05 清迈CNX → 次日 04:20 北京",
+          bookingRef: "托运 1×23KG · 手提 1×5KG",
+          note: "20:30 抵达机场值机托运，单店满2000泰铢可办VAT退税；备好颈枕薄外套",
+          optionId: "opt_d9_flight"
+        }
+      },
+      customAnchors: [],
       doneSlots: {},
       packedItems: {},
-      mapMode: "day", // "day" | "confirmed" | "all"
+      mapMode: "day",
       overviewCat: "all",
       showParade: false,
       showAlts: true,
@@ -207,18 +252,18 @@
   }
 
   function getHotelById(id) {
-    return getAllHotels()[id] || HOTELS.hotel_u_nimman;
+    return getAllHotels()[id] || HOTELS.airbnb_siora;
   }
 
   function resolvePlace(placeId) {
     const allHotels = getAllHotels();
     if (placeId === "HOTEL_STAGE_1") {
-      const h = allHotels[state.stage1Hotel] || HOTELS.hotel_u_nimman;
-      return hotelToPlace(h, state.stage1Confirmed ? "🔒 已预订 · 前4晚" : "待定候选 · 前4晚", state.stage1Confirmed, state.stage1Meta);
+      const h = allHotels[state.stage1Hotel] || HOTELS.airbnb_siora;
+      return hotelToPlace(h, state.stage1Confirmed ? "🔒 已预订 · 前5晚" : "待定候选 · 前5晚", state.stage1Confirmed, state.stage1Meta);
     }
     if (placeId === "HOTEL_STAGE_2") {
-      const h = allHotels[state.stage2Hotel] || HOTELS.hotel_ratilanna;
-      return hotelToPlace(h, state.stage2Confirmed ? "🔒 已预订 · 后4晚" : "待定候选 · 后4晚", state.stage2Confirmed, state.stage2Meta);
+      const h = allHotels[state.stage2Hotel] || HOTELS.airbnb_suthep;
+      return hotelToPlace(h, state.stage2Confirmed ? "🔒 已预订 · 后3晚" : "待定候选 · 后3晚", state.stage2Confirmed, state.stage2Meta);
     }
     if (allHotels[placeId]) {
       const h = allHotels[placeId];
@@ -226,19 +271,22 @@
         (h.stage === 1 && state.stage1Hotel === h.id && state.stage1Confirmed) ||
         (h.stage === 2 && state.stage2Hotel === h.id && state.stage2Confirmed);
       const meta = h.stage === 1 ? state.stage1Meta : state.stage2Meta;
-      return hotelToPlace(h, isConf ? "🔒 已预订住宿" : "候选酒店", isConf, isConf ? meta : null);
+      return hotelToPlace(h, isConf ? "🔒 已预订住宿" : "可选住宿", isConf, isConf ? meta : null);
     }
     return PLACES[placeId];
   }
 
   function hotelToPlace(h, prefix, isConfirmed = false, meta = null) {
+    const paidText = h.totalPaid
+      ? `实付总额 ¥${Number(h.totalPaid).toLocaleString("zh-CN", { minimumFractionDigits: 2 })}（${h.dateRange || `${h.nights}晚`}）。`
+      : `参考价约 ¥${h.pricePerRoom}/晚。`;
     const refLine = meta && (meta.bookingRef || meta.note)
-      ? `预订备注：${[meta.bookingRef, meta.note].filter(Boolean).join(" · ")}`
-      : `参考预算约 ¥${h.pricePerRoom}/间/晚（4晚×2间合计约 ¥${(h.pricePerRoom * 8).toLocaleString()}）。`;
+      ? `${[meta.bookingRef, meta.note].filter(Boolean).join(" · ")}`
+      : paidText;
     return {
       id: h.id,
-      name: `${h.name}（${prefix}）`,
-      shortName: h.name,
+      name: h.shortName ? `${h.shortName}（${prefix}）` : `${h.name}（${prefix}）`,
+      shortName: h.shortName || h.name,
       en: h.en || h.grabAddress || h.name,
       grabAddress: h.grabAddress || h.en || h.name,
       cat: "hotel",
@@ -247,9 +295,9 @@
       lat: h.lat,
       lng: h.lng,
       mobility: "high",
-      mobilityText: `${h.elevator || "自定义酒店"} · ${h.mobilityScore || "已锁定"}`,
+      mobilityText: `${h.elevator || "整套独栋"} · ${h.mobilityScore || "已锁定"}`,
       desc: `${h.highlights || ""} ${h.breakfast || ""}`.trim(),
-      recommend: h.mobilityNote || "已由用户手动确认的入住酒店。",
+      recommend: h.mobilityNote || "已由用户预订确认的入住住所。",
       seniorTip: refLine
     };
   }
@@ -680,12 +728,12 @@
     hotelMarker.bindPopup(
       buildPopupHtml(baseHotel, {
         isConfirmed: isHotelConfirmed,
-        confirmedTime: dayObj.hotelStage === 1 ? "前4晚（1/30–2/3）" : "后4晚（2/3–2/7）",
+        confirmedTime: dayObj.hotelStage === 1 ? "前5晚（1/30 15:00 – 2/4 12:00）" : "后3晚（2/4 15:00 – 2/7 11:00）",
         bookingRef: hotelMeta.bookingRef,
         confirmedNote: hotelMeta.note,
         kicker: isHotelConfirmed
-          ? `🔒 已预订入住酒店 · Day ${dayObj.day}`
-          : `○ 待定候选酒店 · Day ${dayObj.day}（订妥后可在「住宿预算」锁定）`
+          ? `🔒 已预订独栋住所 · Day ${dayObj.day}`
+          : `○ 待定候选住所 · Day ${dayObj.day}`
       })
     );
     boundsPts.push([baseHotel.lat, baseHotel.lng]);
@@ -912,7 +960,7 @@
         }),
         zIndexOffset: 1000
       }).addTo(activeRouteLayer);
-      m1.bindTooltip(`🔒 前4晚已订 · ${p1.shortName}`, {
+      m1.bindTooltip(`🔒 前5晚已订 · ${p1.shortName}`, {
         permanent: true,
         direction: "top",
         offset: [0, -20],
@@ -921,10 +969,10 @@
       m1.bindPopup(
         buildPopupHtml(p1, {
           isConfirmed: true,
-          confirmedTime: "1月30日 – 2月3日（前4晚）",
+          confirmedTime: "1月30日 15:00 – 2月4日 12:00（前5晚 · 东岸）",
           bookingRef: state.stage1Meta.bookingRef,
           confirmedNote: state.stage1Meta.note,
-          kicker: "🔒 已预订住宿 · 阶段一"
+          kicker: "🔒 已预订住宿 · 阶段一（东岸大宅）"
         })
       );
       bounds.push([p1.lat, p1.lng]);
@@ -941,7 +989,7 @@
         }),
         zIndexOffset: 1000
       }).addTo(activeRouteLayer);
-      m2.bindTooltip(`🔒 后4晚已订 · ${p2.shortName}`, {
+      m2.bindTooltip(`🔒 后3晚已订 · ${p2.shortName}`, {
         permanent: true,
         direction: "top",
         offset: [0, -20],
@@ -950,10 +998,10 @@
       m2.bindPopup(
         buildPopupHtml(p2, {
           isConfirmed: true,
-          confirmedTime: "2月3日 – 2月7日（后4晚）",
+          confirmedTime: "2月4日 15:00 – 2月7日 11:00（后3晚 · 西岸宁曼）",
           bookingRef: state.stage2Meta.bookingRef,
           confirmedNote: state.stage2Meta.note,
-          kicker: "🔒 已预订住宿 · 阶段二"
+          kicker: "🔒 已预订住宿 · 阶段二（西岸独栋）"
         })
       );
       bounds.push([p2.lat, p2.lng]);
@@ -1141,21 +1189,21 @@
     document.getElementById("confirm-strip").innerHTML = `
       <div class="confirm-strip-top">
         <div class="confirm-strip-title">
-          <span>📌 当前确定进度：</span>
-          <span style="font-weight:500;color:var(--text-muted);">未锁定项均标为「待定推荐」</span>
+          <span>🔒 已敲定骨架：</span>
+          <span style="font-weight:500;color:var(--text-muted);">机票与8晚独栋已锁定，其余景点餐馆可随时切换</span>
         </div>
         <button class="text-link-btn" id="btn-strip-open-hub">查看已确定总表 →</button>
       </div>
       <div class="confirm-pills">
-        <button class="status-pill is-locked" data-strip-action="confirmed">✅ 往返日期：1/30–2/7 已定</button>
+        <button class="status-pill is-locked" data-strip-action="confirmed">✈️ 1/30 21:50抵 · 2/7 23:05返</button>
         <button class="status-pill ${state.stage1Confirmed ? "is-locked" : "is-pending"}" data-strip-action="hotels">
-          ${state.stage1Confirmed ? `🔒 前4晚：${escapeHtml(h1.name)}` : "○ 前4晚住宿：待定"}
+          ${state.stage1Confirmed ? `🔒 前5晚东岸：${escapeHtml(h1.shortName || h1.name)}` : "○ 前5晚住宿：待定"}
         </button>
         <button class="status-pill ${state.stage2Confirmed ? "is-locked" : "is-pending"}" data-strip-action="hotels">
-          ${state.stage2Confirmed ? `🔒 后4晚：${escapeHtml(h2.name)}` : "○ 后4晚住宿：待定"}
+          ${state.stage2Confirmed ? `🔒 后3晚西岸：${escapeHtml(h2.shortName || h2.name)}` : "○ 后3晚住宿：待定"}
         </button>
         <button class="status-pill ${summary.items.length > 0 ? "is-locked" : "is-pending"}" data-strip-action="confirmed">
-          ${summary.items.length > 0 ? `⭐ 已锁定 ${summary.items.length} 项必吃/必体验` : "○ 必吃/必体验：待定（点卡片或右上角＋锁定）"}
+          ⭐ 已锁定 ${summary.items.length} 项核心节点
         </button>
       </div>
     `;
@@ -1474,52 +1522,59 @@
     const hotelSection = `
       <div class="hub-section">
         <div class="hub-section-head">
-          <h3>📅 1. 行程往返日期</h3>
-          <span class="slot-status-badge confirmed">✅ 已确定</span>
+          <h3>✈️ 1. 往返机票（北京 ⇄ 清迈）</h3>
+          <span class="slot-status-badge confirmed">🔒 已出票确定</span>
         </div>
         <div class="hub-anchor-card">
           <div class="hub-anchor-top">
-            <strong>🛫 2027年1月30日（周六）抵达清迈 → 🛬 2月7日（周日）返程</strong>
-            <span class="tag-pill" style="background:#fff;color:var(--confirmed-dark);">9天8晚 · 4位成人</span>
+            <strong>🛫 去程：${TRIP_FLIGHTS.outbound.date} · ${TRIP_FLIGHTS.outbound.time}</strong>
+            <span class="tag-pill" style="background:#fff;color:var(--confirmed-dark);">${TRIP_FLIGHTS.outbound.baggage}</span>
           </div>
-          <div style="font-size:12.5px;color:var(--text-secondary);margin-top:5px;">
-            期间包含：2月5日除夕夜、2月6日大年初一、2月5–7日清迈鲜花节。机票出票后可点右上角「＋ 记必去/必吃」→选「✈️ 航班」补录精确起降航班号。
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${TRIP_FLIGHTS.outbound.note}</div>
+        </div>
+        <div class="hub-anchor-card">
+          <div class="hub-anchor-top">
+            <strong>🛬 返程：${TRIP_FLIGHTS.inbound.date} · ${TRIP_FLIGHTS.inbound.time}</strong>
+            <span class="tag-pill" style="background:#fff;color:var(--confirmed-dark);">${TRIP_FLIGHTS.inbound.baggage}</span>
           </div>
+          <div style="font-size:12.5px;color:var(--text-secondary);margin-top:4px;">${TRIP_FLIGHTS.inbound.note}</div>
         </div>
       </div>
 
       <div class="hub-section">
         <div class="hub-section-head">
-          <h3>🏨 2. 住宿预订状态（预算 ¥1万–1.5万）</h3>
-          <button class="text-link-btn" id="hub-go-hotels">去选择/锁定住宿 →</button>
+          <h3>🏠 2. 已预订两段独栋住宿（实付 ¥8,604.13）</h3>
+          <button class="text-link-btn" id="hub-go-hotels">查看住宿详情与房东模板 →</button>
         </div>
         ${
           state.stage1Confirmed
             ? `<div class="hub-anchor-card">
                  <div class="hub-anchor-top">
-                   <span class="slot-status-badge confirmed">🔒 前4晚已预订（1/30–2/3）</span>
+                   <span class="slot-status-badge confirmed">🔒 前5晚东岸（1/30 15:00 – 2/4 12:00）</span>
                    <button class="action-chip" data-hub-jump-hotel="1">📍 地图定位</button>
                  </div>
-                 <div style="font-weight:700;font-size:15px;margin-top:6px;">${escapeHtml(h1.name)}（${escapeHtml(h1.area)}）</div>
-                 <div style="font-size:12.5px;color:#7a2e0e;margin-top:3px;">
-                   ${state.stage1Meta.bookingRef ? `🔖 ${escapeHtml(state.stage1Meta.bookingRef)} · ` : ""}${escapeHtml(state.stage1Meta.note || `预估约 ¥${(h1.pricePerRoom * 8).toLocaleString()}`)}
+                 <div style="font-weight:700;font-size:15px;margin-top:6px;">${escapeHtml(h1.name)}</div>
+                 <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">📍 ${escapeHtml(h1.area)}</div>
+                 <div style="font-size:12.5px;color:#7a2e0e;margin-top:4px;">
+                   ${state.stage1Meta.bookingRef ? `🔖 ${escapeHtml(state.stage1Meta.bookingRef)} · ` : ""}${escapeHtml(state.stage1Meta.note || "")}
                  </div>
                </div>`
-            : `<div class="hub-empty" style="margin-bottom:8px;">○ 前4晚住宿（1月30日–2月3日）<strong>目前待定</strong>（当前候选：${escapeHtml(h1.name)}）</div>`
+            : `<div class="hub-empty" style="margin-bottom:8px;">○ 前5晚住宿待定</div>`
         }
         ${
           state.stage2Confirmed
             ? `<div class="hub-anchor-card">
                  <div class="hub-anchor-top">
-                   <span class="slot-status-badge confirmed">🔒 后4晚已预订（2/3–2/7）</span>
+                   <span class="slot-status-badge confirmed">🔒 后3晚西岸（2/4 15:00 – 2/7 11:00）</span>
                    <button class="action-chip" data-hub-jump-hotel="2">📍 地图定位</button>
                  </div>
-                 <div style="font-weight:700;font-size:15px;margin-top:6px;">${escapeHtml(h2.name)}（${escapeHtml(h2.area)}）</div>
-                 <div style="font-size:12.5px;color:#7a2e0e;margin-top:3px;">
-                   ${state.stage2Meta.bookingRef ? `🔖 ${escapeHtml(state.stage2Meta.bookingRef)} · ` : ""}${escapeHtml(state.stage2Meta.note || `预估约 ¥${(h2.pricePerRoom * 8).toLocaleString()}`)}
+                 <div style="font-weight:700;font-size:15px;margin-top:6px;">${escapeHtml(h2.name)}</div>
+                 <div style="font-size:12.5px;color:var(--text-secondary);margin-top:2px;">📍 ${escapeHtml(h2.area)}</div>
+                 <div style="font-size:12.5px;color:#7a2e0e;margin-top:4px;">
+                   ${state.stage2Meta.bookingRef ? `🔖 ${escapeHtml(state.stage2Meta.bookingRef)} · ` : ""}${escapeHtml(state.stage2Meta.note || "")}
                  </div>
                </div>`
-            : `<div class="hub-empty">○ 后4晚住宿（2月3日–2月7日）<strong>目前待定</strong>（当前候选：${escapeHtml(h2.name)}）</div>`
+            : `<div class="hub-empty">○ 后3晚住宿待定</div>`
         }
       </div>
     `;
@@ -1553,16 +1608,16 @@
 
     document.getElementById("confirmed-hub").innerHTML = `
       <div class="hub-quick-actions">
-        <button type="button" class="hub-quick-btn" id="hub-qa-nye">🏮 快速锁定「2月5日除夕年夜饭」</button>
-        <button type="button" class="hub-quick-btn" id="hub-qa-flight">✈️ 补录「往返航班号 &amp; 接送机」</button>
+        <button type="button" class="hub-quick-btn" id="hub-qa-nye">🏮 下一步建议：锁定「2月5日除夕年夜饭」</button>
+        <button type="button" class="hub-quick-btn" id="hub-qa-rest">🛏️ 可选锁定：「2月7日红眼午休房 / 延退」</button>
       </div>
       ${hotelSection}
       <div class="hub-section">
         <div class="hub-section-head">
-          <h3>⭐ 3. 已确定必吃餐厅 &amp; 必体验项目（${summary.items.length} 项）</h3>
+          <h3>⭐ 3. 已确定行程节点（航班 / 入住退房 / 必吃必体验 · 共 ${summary.items.length} 项）</h3>
           <div style="display:flex;gap:6px;flex-wrap:wrap;">
             <button class="action-chip" id="hub-map-confirmed">🗺️ 仅看已确定地图</button>
-            <button class="action-chip lock-btn" id="hub-add-new">＋ 新增一项</button>
+            <button class="action-chip lock-btn" id="hub-add-new">＋ 新增必吃/必体验</button>
           </div>
         </div>
         ${itemsHtml}
@@ -1570,12 +1625,7 @@
     `;
 
     document.getElementById("hub-qa-nye")?.addEventListener("click", () => openSlotLockModal("d7_s4"));
-    document.getElementById("hub-qa-flight")?.addEventListener("click", () => {
-      openNewCustomModal(1, PLACES.cnx_airport, null);
-      document.getElementById("cf-type").value = "flight";
-      document.getElementById("cf-name").value = "去程航班抵达清迈机场（CNX）";
-      document.getElementById("cf-time").value = "14:00 落地";
-    });
+    document.getElementById("hub-qa-rest")?.addEventListener("click", () => openSlotLockModal("d9_s3"));
     document.getElementById("hub-go-hotels")?.addEventListener("click", () => switchTab("hotels"));
     document.getElementById("hub-add-new")?.addEventListener("click", () => openNewCustomModal(state.activeDay));
     document.getElementById("hub-map-confirmed")?.addEventListener("click", () => {
@@ -1625,60 +1675,55 @@
   }
 
   // ---------- Render Tab 3: Hotels & Budget ----------
-  function getEffectiveHotelPrice(stageNum) {
+  function getStageTotalCost(stageNum) {
     const h = getHotelById(stageNum === 1 ? state.stage1Hotel : state.stage2Hotel);
-    const isConf = stageNum === 1 ? state.stage1Confirmed : state.stage2Confirmed;
     const meta = stageNum === 1 ? state.stage1Meta : state.stage2Meta;
-    if (isConf && meta && meta.pricePerRoom > 0) return meta.pricePerRoom;
-    return h.pricePerRoom;
+    if (meta && meta.totalPaid > 0) return Number(meta.totalPaid);
+    if (h.totalPaid > 0) return Number(h.totalPaid);
+    return (h.pricePerRoom || 800) * 2 * (h.nights || 4);
   }
 
   function renderHotelsTab() {
     const h1 = getHotelById(state.stage1Hotel);
     const h2 = getHotelById(state.stage2Hotel);
-    const p1 = getEffectiveHotelPrice(1);
-    const p2 = getEffectiveHotelPrice(2);
-    const cost1 = p1 * 2 * (h1.nights || 4);
-    const cost2 = p2 * 2 * (h2.nights || 4);
+    const cost1 = getStageTotalCost(1);
+    const cost2 = getStageTotalCost(2);
     const total = cost1 + cost2;
+    const savedMin = Math.max(0, Math.round(10000 - total));
+    const savedMax = Math.max(0, Math.round(15000 - total));
 
     const s1Badge = document.getElementById("stage1-lock-badge");
     s1Badge.className = `stage-lock-status ${state.stage1Confirmed ? "locked" : "pending"}`;
-    s1Badge.textContent = state.stage1Confirmed ? `🔒 已预订：${h1.name}` : "○ 待定推荐中";
+    s1Badge.textContent = state.stage1Confirmed ? `🔒 已预订 · 实付 ¥${cost1.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}` : "○ 待定";
 
     const s2Badge = document.getElementById("stage2-lock-badge");
     s2Badge.className = `stage-lock-status ${state.stage2Confirmed ? "locked" : "pending"}`;
-    s2Badge.textContent = state.stage2Confirmed ? `🔒 已预订：${h2.name}` : "○ 待定推荐中";
+    s2Badge.textContent = state.stage2Confirmed ? `🔒 已预订 · 实付 ¥${cost2.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}` : "○ 待定";
 
     document.getElementById("budget-calculator").innerHTML = `
       <div class="budget-top">
         <div>
-          <div class="budget-label">当前组合估算总价（8晚 × 2间房 = 16间夜 · 春节旺季参考）</div>
-          <div class="budget-amount">¥${total.toLocaleString()}</div>
+          <div class="budget-label">8晚整套独栋住宿实付总计（前5晚东岸 + 后3晚西岸 · 4位成人）</div>
+          <div class="budget-amount">¥${total.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}</div>
         </div>
-        <span class="budget-status ${total <= 15000 ? "in-budget" : "over-budget"}">
-          ${total <= 15000 ? "✅ 落在 ¥1万–1.5万 预算区间" : "⚠️ 略超1.5万，可换性价比组合"}
+        <span class="budget-status in-budget">
+          ${savedMin > 0 ? `🎉 比¥1万–1.5万预算省出 ¥${savedMin.toLocaleString()}–${savedMax.toLocaleString()}` : "✅ 落在原定预算区间"}
         </span>
       </div>
       <div class="budget-breakdown">
         <div class="budget-stage-item">
-          <span>${state.stage1Confirmed ? "🔒 已预订 · 前4晚" : "○ 待定候选 · 前4晚"}</span>
-          <strong>${escapeHtml(h1.name)}</strong>
-          <span>${state.stage1Confirmed && state.stage1Meta.pricePerRoom ? "实付" : "约"} ¥${p1}/间/晚 × 8间夜 ≈ ¥${cost1.toLocaleString()}</span>
+          <span>🔒 前5晚东岸（1/30–2/4）</span>
+          <strong>${escapeHtml(h1.shortName || h1.name)}</strong>
+          <span>实付 ¥${cost1.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}（约 ¥${Math.round(cost1 / 5)}/晚整套）</span>
         </div>
         <div class="budget-stage-item">
-          <span>${state.stage2Confirmed ? "🔒 已预订 · 后4晚" : "○ 待定候选 · 后4晚"}</span>
-          <strong>${escapeHtml(h2.name)}</strong>
-          <span>${state.stage2Confirmed && state.stage2Meta.pricePerRoom ? "实付" : "约"} ¥${p2}/间/晚 × 8间夜 ≈ ¥${cost2.toLocaleString()}</span>
+          <span>🔒 后3晚西岸（2/4–2/7）</span>
+          <strong>${escapeHtml(h2.shortName || h2.name)}</strong>
+          <span>实付 ¥${cost2.toLocaleString("zh-CN", { minimumFractionDigits: 2 })}（约 ¥${Math.round(cost2 / 3)}/晚整套）</span>
         </div>
       </div>
       <div class="hotel-presets-bar">
-        <div class="hotel-presets-label">⚡ 一键试算推荐双酒店搭配（不覆盖已预订锁定项）：</div>
-        <div class="hotel-presets-row">
-          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_u_nimman" data-preset-h2="hotel_ratilanna">✨ 平衡轻奢 ¥13,920</button>
-          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_l_nimman" data-preset-h2="hotel_melia">💰 高性价比 ¥11,520</button>
-          <button type="button" class="preset-combo-btn" data-preset-h1="hotel_the_rim" data-preset-h2="hotel_na_nirand">🌿 古城+雨树 ¥13,920</button>
-        </div>
+        <div class="hotel-presets-label">💡 省出的住宿预算建议优先用于：全程7座商务包车 + 除夕顶配年夜饭 + 2月7日红眼航班午休房（约¥380）！</div>
       </div>
     `;
 
@@ -1687,12 +1732,15 @@
       const isStageLocked = stageNum === 1 ? state.stage1Confirmed : state.stage2Confirmed;
       const meta = stageNum === 1 ? state.stage1Meta : state.stage2Meta;
       const hotels = Object.values(getAllHotels()).filter(h => h.stage === stageNum);
+      const container = document.getElementById(containerId);
+      if (!container) return;
 
-      document.getElementById(containerId).innerHTML = hotels
+      container.innerHTML = hotels
         .map(h => {
-          const isSel = h.id === selectedId;
+          const isSel = stageNum <= 2 && h.id === selectedId;
           const isThisConfirmed = isSel && isStageLocked;
-          const stageSum = h.pricePerRoom * 2 * (h.nights || 4);
+          const stageSum = h.totalPaid || h.pricePerRoom * (h.nights || 1);
+          const perNightWhole = Math.round(stageSum / (h.nights || 1));
           return `
             <div class="hotel-card ${isThisConfirmed ? "confirmed-hotel" : isSel ? "selected-hotel" : ""}">
               <div class="hotel-top">
@@ -1700,54 +1748,50 @@
                   <div style="margin-bottom:4px;">
                     ${
                       isThisConfirmed
-                        ? `<span class="slot-status-badge confirmed">🔒 已预订确认 · 全站高亮中</span>`
-                        : isSel
-                        ? `<span class="slot-status-badge pending">○ 当前路线预览中（未预订）</span>`
-                        : ""
+                        ? `<span class="slot-status-badge confirmed">🔒 已预订付款 · 全站与地图红金高亮</span>`
+                        : stageNum === 3
+                        ? `<span class="slot-status-badge pending">⭐ 红眼航班可选午休加订</span>`
+                        : `<span class="slot-status-badge pending">○ 备选住所</span>`
                     }
                   </div>
-                  <h4 class="hotel-name">${h.recommended ? "⭐ " : ""}${escapeHtml(h.name)}</h4>
+                  <h4 class="hotel-name">${escapeHtml(h.name)}</h4>
                   <div class="hotel-en">${escapeHtml(h.en)} · ${escapeHtml(h.area)}</div>
                 </div>
                 <div class="hotel-price">
-                  <div class="hotel-price-main">¥${h.pricePerRoom}/间/晚</div>
-                  <div class="hotel-price-sub">4晚×2间约 ¥${stageSum.toLocaleString()}</div>
+                  <div class="hotel-price-main">${stageNum <= 2 ? `¥${Number(stageSum).toLocaleString("zh-CN", { minimumFractionDigits: 2 })}` : `约 ¥${stageSum}`}</div>
+                  <div class="hotel-price-sub">${stageNum <= 2 ? `${h.nights}晚整套 · 约¥${perNightWhole}/晚` : "2月7日下午休整"}</div>
                 </div>
               </div>
               ${
-                isThisConfirmed && (meta.bookingRef || meta.note)
+                h.dateRange
                   ? `<div class="confirmed-detail-ribbon" style="margin-top:8px;">
-                       ${meta.bookingRef ? `<span><strong>🔖 ${escapeHtml(meta.bookingRef)}</strong></span>` : ""}
-                       ${meta.note ? `<span>📝 ${escapeHtml(meta.note)}</span>` : ""}
+                       <span class="confirmed-time-big">📅 ${escapeHtml(h.dateRange)}</span>
+                       ${h.host ? `<span>👤 ${escapeHtml(h.host)}</span>` : ""}
                      </div>`
                   : ""
               }
               <div class="slot-tags">
-                <span class="tag-pill mobility-high">${escapeHtml(h.mobilityScore || "已核验")}</span>
+                <span class="tag-pill mobility-high">${escapeHtml(h.mobilityScore || "已确认")}</span>
                 ${(h.tags || []).map(t => `<span class="tag-pill">${escapeHtml(t)}</span>`).join("")}
               </div>
               <p class="hotel-desc">${escapeHtml(h.highlights || "")}</p>
               <div class="slot-senior-box" style="margin-bottom:6px;">
-                <strong>🛗 无障碍与老人体验：</strong>${escapeHtml(h.elevator || "自定义")}。${escapeHtml(h.mobilityNote || "")}<br/>
-                <strong>🥣 早餐情况：</strong>${escapeHtml(h.breakfast || "以预订房型为准")}
+                <strong>🏠 房屋与老人体验：</strong>${escapeHtml(h.elevator || "")}。${escapeHtml(h.mobilityNote || "")}<br/>
+                <strong>🥣 早餐与周边：</strong>${escapeHtml(h.breakfast || "")}
               </div>
               <div class="hotel-foot">
                 <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  <button class="action-chip" data-jump-hotel="${h.id}">📍 地图定位</button>
-                  <a class="action-chip" href="${googleMapsUrl(h)}" target="_blank" rel="noopener">🧭 查评价/导航</a>
+                  <button class="action-chip" data-jump-hotel="${h.id}">📍 地图查看位置</button>
+                  <a class="action-chip" href="${googleMapsUrl(h)}" target="_blank" rel="noopener">🧭 Google 导航</a>
+                  <button class="action-chip" data-copy-addr="${escapeAttr(h.grabAddress || h.en)}">🚗 复制Grab地址</button>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                  ${
-                    !isThisConfirmed
-                      ? `<button class="select-hotel-btn ${isSel ? "active" : ""}" data-choose-hotel="${h.id}" data-stage="${stageNum}">
-                           ${isSel ? "✓ 路线候选" : "设为候选对比"}
-                         </button>`
-                      : ""
-                  }
-                  <button class="lock-hotel-btn ${isThisConfirmed ? "is-locked" : ""}" data-lock-hotel="${h.id}" data-stage="${stageNum}">
-                    ${isThisConfirmed ? "🔒 编辑/取消预订锁定" : "🔒 确认已预订"}
-                  </button>
-                </div>
+                ${
+                  stageNum <= 2
+                    ? `<button class="lock-hotel-btn ${isThisConfirmed ? "is-locked" : ""}" data-lock-hotel="${h.id}" data-stage="${stageNum}">
+                         ${isThisConfirmed ? "🔒 编辑备注/实付" : "🔒 确认已预订"}
+                       </button>`
+                    : `<button class="action-chip lock-btn" data-open-slot-lock="d9_s3">📌 订妥后锁定到 Day 9</button>`
+                }
               </div>
             </div>
           `;
@@ -1757,6 +1801,7 @@
 
     renderStageCards(1, "hotel-stage-1");
     renderStageCards(2, "hotel-stage-2");
+    renderStageCards(3, "hotel-stage-3");
   }
 
   // ---------- Render Tab 4: Food Directory ----------
@@ -1994,16 +2039,16 @@
     document.getElementById("cf-hotel-stage").value = stageNum;
 
     document.getElementById("cm-modal-kicker").textContent =
-      stageNum === 1 ? "🏨 锁定前4晚已预订住宿（1月30日–2月3日）" : "🏨 锁定后4晚已预订住宿（2月3日–2月7日）";
+      stageNum === 1 ? "🏠 管理前5晚已预订住宿（1月30日–2月4日 · 东岸）" : "🏠 管理后3晚已预订住宿（2月4日–2月7日 · 西岸宁曼）";
     document.getElementById("cm-modal-title").textContent = isCustomNew
-      ? "手动录入您自己预订的清迈酒店"
+      ? "手动录入其他住宿坐标与实付"
       : isAlreadyLocked
-      ? `管理已预订住宿：${h.name}`
+      ? `管理已预订住宿：${h.shortName || h.name}`
       : `确认已预订：${h.name}`;
 
     document.getElementById("cf-type-day-row").classList.add("hidden");
-    document.getElementById("cf-time-label").textContent = "每间每晚实付参考价（元 RMB）*";
-    document.getElementById("cf-time").value = h ? String(h.pricePerRoom) : "800";
+    document.getElementById("cf-time-label").textContent = "本段住宿实付总价（元 RMB）*";
+    document.getElementById("cf-time").value = h ? String(h.totalPaid || h.pricePerRoom) : "3500";
     document.getElementById("cf-booking-ref").value = isAlreadyLocked ? meta.bookingRef : "";
     document.getElementById("cf-name-label").textContent = "已预订酒店名称 *";
     document.getElementById("cf-name").readOnly = !isCustomNew;
@@ -2235,10 +2280,22 @@
         return;
       }
 
+      const copyAddr = e.target.closest("[data-copy-addr]");
+      if (copyAddr) {
+        copyText(copyAddr.dataset.copyAddr, "🚗 已复制地址，可直接粘贴到 Grab / Bolt");
+        return;
+      }
+
+      const openLock = e.target.closest("[data-open-slot-lock]");
+      if (openLock) {
+        openSlotLockModal(openLock.dataset.openSlotLock);
+        return;
+      }
+
       const copyTarget = e.target.closest("[data-copy-target]");
       if (copyTarget) {
         const text = document.getElementById(copyTarget.dataset.copyTarget)?.textContent || "";
-        copyText(text.trim(), "📋 已复制老人房英文备注");
+        copyText(text.trim(), "📋 已复制给两位房东的英文沟通模板");
       }
     });
 
@@ -2396,23 +2453,23 @@
       } else if (mode === "hotel_lock") {
         const stage = Number(document.getElementById("cf-hotel-stage").value);
         const hid = document.getElementById("cf-slot-id").value;
-        const priceNum = parseInt(timeVal, 10);
+        const paidNum = parseFloat(timeVal);
         if (stage === 1) {
           state.stage1Hotel = hid;
           state.stage1Confirmed = true;
-          state.stage1Meta = { bookingRef: refVal, note: noteVal, pricePerRoom: priceNum > 0 ? priceNum : null };
+          state.stage1Meta = { bookingRef: refVal, note: noteVal, totalPaid: paidNum > 0 ? paidNum : null };
         } else {
           state.stage2Hotel = hid;
           state.stage2Confirmed = true;
-          state.stage2Meta = { bookingRef: refVal, note: noteVal, pricePerRoom: priceNum > 0 ? priceNum : null };
+          state.stage2Meta = { bookingRef: refVal, note: noteVal, totalPaid: paidNum > 0 ? paidNum : null };
         }
-        if (priceNum > 0 && state.customHotels[hid]) state.customHotels[hid].pricePerRoom = priceNum;
-        showToast(`🏨 已确认预订：${getHotelById(hid).name}，全站与地图已高亮标识！`);
+        if (paidNum > 0 && state.customHotels[hid]) state.customHotels[hid].totalPaid = paidNum;
+        showToast(`🏠 已更新预订信息：${getHotelById(hid).shortName || getHotelById(hid).name}`);
       } else if (mode === "custom_hotel") {
         const stage = Number(document.getElementById("cf-hotel-stage").value);
-        const priceNum = parseInt(timeVal, 10) || 800;
-        const lat = parseFloat(document.getElementById("cf-lat").value) || (stage === 1 ? 18.795 : 18.782);
-        const lng = parseFloat(document.getElementById("cf-lng").value) || (stage === 1 ? 98.972 : 99.003);
+        const paidNum = parseFloat(timeVal) || 3500;
+        const lat = parseFloat(document.getElementById("cf-lat").value) || (stage === 1 ? 18.7905 : 18.78835);
+        const lng = parseFloat(document.getElementById("cf-lng").value) || (stage === 1 ? 99.0267 : 98.95875);
         const addr = document.getElementById("cf-address").value.trim() || nameVal;
         const cid = `custom_hotel_${stage}_${Date.now()}`;
         state.customHotels[cid] = {
@@ -2420,13 +2477,15 @@
           stage,
           recommended: false,
           name: nameVal,
+          shortName: nameVal,
           en: addr,
           grabAddress: addr,
-          area: "自定义已预订住宿",
+          area: "自定义已预订住所",
           lat,
           lng,
-          pricePerRoom: priceNum,
-          nights: 4,
+          totalPaid: paidNum,
+          pricePerRoom: Math.round(paidNum / (stage === 1 ? 5 : 3)),
+          nights: stage === 1 ? 5 : 3,
           elevator: "用户已确认预订",
           mobilityScore: "🔒 已预订",
           mobilityNote: noteVal || "用户自行选定的入住酒店。",
